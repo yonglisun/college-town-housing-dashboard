@@ -143,6 +143,44 @@ try {
     ["Illinois Urbana-Champaign (1.9298%)", "Purdue University (0.6301%)"],
   ].entries()) for (const token of tokens) assert(snapshot[i].includes(token), token);
 
+  await send("Page.bringToFront");
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  const presentation = await evaluate(() => {
+    const q2 = document.querySelector("#q2");
+    const q3 = document.querySelector("#q3");
+    const q4 = document.querySelector("#q4");
+    const q5 = document.querySelector("#q5");
+    const q2Trigger = q2.querySelector(".is-highlight summary");
+    q2Trigger.focus();
+    q2Trigger.click();
+    const expanded = q2Trigger.parentElement.open && q2Trigger.parentElement.querySelector("p").textContent;
+    q2Trigger.click();
+    const month = document.querySelector("#q9 [data-month='8']");
+    month.focus();
+    const monthValue = document.querySelector("#q9 .chart-inspector").textContent;
+    const bin = document.querySelector("#q10 [data-count]");
+    bin.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const binValue = document.querySelector("#q10 .chart-inspector").textContent;
+    return {
+      q2Legend: [...q2.querySelectorAll(".chart-legend li")].map(node => node.textContent),
+      q2Rows: q2.querySelectorAll(".analysis-bar-row").length,
+      q3Labels: [...q3.querySelectorAll(".slope-label")].map(node => node.textContent),
+      q4Highlights: [...q4.querySelectorAll(".is-highlight .chart-badge")].map(node => node.textContent),
+      q4Baseline: q4.querySelector(".bar-scale-ticks").children[1].textContent,
+      q5Badges: [...q5.querySelectorAll(".is-highlight .chart-badge")].map(node => node.textContent),
+      expanded, monthValue, binValue,
+    };
+  });
+  assert.deepEqual(presentation.q2Legend, ["Mean", "Median"]);
+  assert.equal(presentation.q2Rows, 18);
+  assert.deepEqual(presentation.q3Labels, ["Athens ↓2", "Madison ↑1", "State College ↑1"]);
+  assert.deepEqual(presentation.q4Highlights, ["Largest increase", "Decrease", "Decrease"]);
+  assert.equal(presentation.q4Baseline, "0%");
+  assert.deepEqual(presentation.q5Badges, ["Fastest", "Fastest", "Fastest", "Fastest", "Slowest"]);
+  assert.match(presentation.expanded, /32.80%/);
+  assert.match(presentation.monthValue, /August: 109 recorded sales/);
+  assert.match(presentation.binValue, /0 to under 2 mi: .* sales/);
+
   const fixedRows = await evaluate(() => Array.from(document.querySelectorAll("#market-results article"), card => ({
     bars: [...card.querySelectorAll(".analysis-bar-row")].map(row => [row.dataset.region, row.innerText]),
     slopes: [...card.querySelectorAll("line[data-region]")].map(line => line.textContent),

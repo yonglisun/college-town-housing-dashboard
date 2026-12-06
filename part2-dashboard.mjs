@@ -1,3 +1,4 @@
+import { chartDetail, chartScale, priceTick } from "./chart-details.mjs";
 import { mountExplorer } from "./market-explorer.mjs";
 import { cityKey, createAnalysis, decodeTransactions, extrema, MAX_PRICE, MIN_PRICE,
   q10Sample, saleYear } from "./part2-analysis.mjs";
@@ -47,22 +48,43 @@ function figure(title, axes) {
   return el;
 }
 
-function bars(title, axis, rows, { fields, format, highlights = [], detail, signed = false }) {
+function legend(items) {
+  const list = node("ul", undefined, "chart-legend");
+  for (const [style, label] of items) {
+    const entry = node("li", label);
+    entry.className = style;
+    list.append(entry);
+  }
+  return list;
+}
+
+function bars(title, axis, rows, { fields, format, scaleFormat = format, highlights = [], detail,
+  signed = false, series = [], annotation = () => null, subline }) {
   const el = figure(title, axis);
-  const max = Math.max(1e-12, ...rows.flatMap(row => fields.map(field => Math.abs(row[field] ?? 0))));
+  el.classList.add("bar-figure");
+  if (series.length) el.append(legend(series.map((label, index) => [`key-series-${index}`, label])));
+  if (signed) el.append(legend([["key-decrease", "− Decrease"], ["key-increase", "+ Increase"]]));
+  const maximum = Math.max(0, ...rows.flatMap(row => fields.map(field => Math.abs(row[field] ?? 0))));
+  const max = maximum || 1;
+  const tickLabels = signed ? [`−${scaleFormat(max)}`, "0%", `+${scaleFormat(max)}`] :
+    maximum ? [scaleFormat(0), scaleFormat(max / 2), scaleFormat(max)] : [scaleFormat(0)];
+  el.append(chartScale(tickLabels, signed));
+  const rowList = node("div", undefined, "analysis-bar-list");
+  el.append(rowList);
   for (const row of rows) {
     const line = node("div", undefined, "analysis-bar-row");
     line.dataset.region = row.region;
     if (highlights.includes(row.region)) line.classList.add("is-highlight");
+    const label = node("div", undefined, "analysis-bar-label");
+    label.append(node("span", row.region));
+    const marker = annotation(row);
+    if (marker) label.append(node("span", marker, "chart-badge"));
     const metrics = node("div", undefined, "analysis-bar-metrics");
-    const tooltip = detail(row);
-    line.title = tooltip;
-    line.tabIndex = 0;
-    line.setAttribute("aria-label", `${row.region}: ${tooltip}`);
     for (const [index, field] of fields.entries()) {
       const value = row[field];
       const metric = node("div", undefined, "analysis-bar-metric");
       const track = node("div", undefined, "analysis-track");
+      track.setAttribute("aria-hidden", "true");
       if (signed) track.classList.add("signed-track");
       const bar = node("span", undefined, `analysis-fill series-${index}`);
       if (value !== null) {
@@ -71,13 +93,21 @@ function bars(title, axis, rows, { fields, format, highlights = [], detail, sign
         if (value < 0) bar.classList.add("negative");
         track.append(bar);
       }
-      metric.append(track, node("span", value === null ? "N/A" : format(value), "analysis-value"));
+      const formatted = value === null ? "N/A" : `${signed && value > 0 ? "+" : ""}${format(value)}`;
+      const valueLabel = node("span", undefined, "analysis-value");
+      if (series[index]) valueLabel.append(node("span", series[index], "series-label"));
+      valueLabel.append(formatted);
+      metric.append(track, valueLabel);
       metrics.append(metric);
     }
-    if ("count" in row) metrics.append(node("small", `${count(row.count)} sales`));
-    if ("gapPct" in row) metrics.append(node("small", `${pct(row.gapPct)} gap`));
-    line.append(node("span", row.region), metrics);
-    el.append(line);
+    const meta = node("div", undefined, "analysis-bar-meta");
+    if ("count" in row) meta.append(node("small", `${count(row.count)} sales`));
+    if ("gapPct" in row) meta.append(node("small", `${pct(row.gapPct)} gap`));
+    if (subline) meta.append(node("small", subline(row)));
+    meta.append(chartDetail(row.region, detail(row)));
+    metrics.append(meta);
+    line.append(label, metrics);
+    rowList.append(line);
   }
   return el;
 }
@@ -117,7 +147,7 @@ function svg(tag, attrs = {}, content) {
 }
 
 function canvas(width, height, label) {
-  return svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label, class: "analysis-svg" });
+  return svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": label, class: "analysis-svg" });
 }
 
 function mark(el, description) {
@@ -125,77 +155,170 @@ function mark(el, description) {
   return el;
 }
 
-function slope(rows) {
-  const chart = figure("City ranking before and after price eligibility", "Horizontal axis: price sample · Vertical axis: mean sale price rank (1 = highest)");
-  const graphic = canvas(520, 390, "Slope chart of all 18 city ranks. Exact ranks and movements follow in the table.");
-  const y = rank => 37 + 19 * (rank - 1);
-  graphic.append(svg("text", { x: 105, y: 19, "text-anchor": "middle" }, "All prices"),
-    svg("text", { x: 415, y: 19, "text-anchor": "middle" }, "Eligible prices"));
-  for (let i = 1; i <= rows.length; i++) {
-    graphic.append(svg("text", { x: 92, y: y(i) + 4, "text-anchor": "end" }, i),
-      svg("text", { x: 428, y: y(i) + 4 }, i));
-  }
-  for (const row of [...rows].sort((a, b) => Boolean(a.change) - Boolean(b.change))) {
-    const description = `${row.region}: rank ${row.rawRank} → ${row.validRank}`;
-    graphic.append(mark(svg("line", { x1: 105, x2: 415, y1: y(row.rawRank), y2: y(row.validRank),
-      class: row.change ? "svg-highlight" : "svg-context", "data-region": row.region }), description));
-  }
-  chart.append(graphic);
+const plotObservers = new WeakMap();
+
+function responsivePlot(chart, draw) {
+  const viewport = node("div", undefined, "chart-viewport");
+  chart.append(viewport);
+  let lastWidth = 0;
+  const observer = new ResizeObserver(([entry]) => {
+    const width = Math.floor(entry.contentRect.width);
+    if (width <= 0 || width === lastWidth) return;
+    lastWidth = width;
+    viewport.replaceChildren(draw(width));
+  });
+  observer.observe(viewport);
+  plotObservers.set(chart, observer);
   return chart;
+}
+
+function replaceResponsivePlot(parent, chart) {
+  for (const child of parent.children) plotObservers.get(child)?.disconnect();
+  parent.replaceChildren(...(chart ? [chart] : []));
+}
+
+function pointInspector(chart, initial) {
+  const readout = node("output", initial, "chart-inspector");
+  chart.append(readout);
+  return (target, description) => {
+    target.setAttribute("role", "button");
+    target.setAttribute("tabindex", "0");
+    target.setAttribute("focusable", "true");
+    target.setAttribute("aria-label", description);
+    const show = () => {
+      chart.querySelector(".point-active")?.classList.remove("point-active");
+      target.classList.add("point-active");
+      readout.textContent = description;
+    };
+    for (const event of ["focus", "pointerenter", "click"]) target.addEventListener(event, show);
+    target.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        show();
+      } else if (event.key === "Escape") {
+        target.classList.remove("point-active");
+        readout.textContent = initial;
+      }
+    });
+  };
+}
+
+function slope(rows) {
+  const chart = figure("City ranking before and after price eligibility", "Price sample by mean sale price rank · 1 = highest");
+  chart.append(legend([["key-highlight", "Changed rank"], ["key-context", "Unchanged rank"]]));
+  const inspect = pointInspector(chart, "Focus, hover, or tap a rank line for the city and exact ranks.");
+  return responsivePlot(chart, width => {
+    const graphic = canvas(width, 432, "Slope chart of all 18 city ranks with direct labels on changed cities.");
+    const x1 = 42;
+    const x2 = Math.round(width * (width < 470 ? 0.42 : 0.63));
+    const y = rank => 36 + 22 * (rank - 1);
+    graphic.append(svg("text", { x: x1, y: 17, "text-anchor": "middle" }, "All prices"),
+      svg("text", { x: x2, y: 17, "text-anchor": "middle" }, "Eligible prices"));
+    for (let i = 1; i <= rows.length; i++) {
+      graphic.append(svg("text", { x: x1 - 8, y: y(i) + 4, "text-anchor": "end" }, i),
+        svg("text", { x: x2 + 8, y: y(i) + 4 }, i));
+    }
+    for (const row of [...rows].sort((a, b) => Boolean(a.change) - Boolean(b.change))) {
+      const height = y(row.validRank);
+      const description = `${row.region}: rank ${row.rawRank} → ${row.validRank}`;
+      const target = svg("g", { class: "chart-point rank-point" });
+      const endpoints = { x1, x2, y1: y(row.rawRank), y2: height };
+      target.append(svg("line", { ...endpoints, class: "rank-hit" }),
+        mark(svg("line", { ...endpoints, class: row.change ? "svg-highlight" : "svg-context",
+          "data-region": row.region }), description));
+      inspect(target, description);
+      graphic.append(target);
+      if (row.change) {
+        const label = `${row.region.split(",")[0]} ${row.change > 0 ? "↑" : "↓"}${Math.abs(row.change)}`;
+        graphic.append(svg("text", { x: x2 + 30, y: height + 4, class: "slope-label", "data-rank-change": row.change }, label));
+      }
+    }
+    return graphic;
+  });
+}
+
+function salesAxis(graphic, x1, x2, y, peak) {
+  for (const value of new Set([0, Math.round(peak / 2), peak])) {
+    graphic.append(svg("line", { x1, x2, y1: y(value), y2: y(value), class: value ? "svg-grid" : "svg-baseline" }),
+      svg("text", { x: x1 - 6, y: y(value) + 4, "text-anchor": "end" }, count(value)));
+  }
 }
 
 function monthlyChart(result, first, last) {
-  const chart = figure("Monthly completed sales", "Horizontal axis: month of closing · Vertical axis: sales (count)");
-  const graphic = canvas(560, 230, "Monthly sales. Shaded periods are outside the observed collection window.");
-  const x = i => 42 + i * 44;
-  const peak = Math.max(1, ...result.counts);
-  const y = value => 184 - value / peak * 144;
-  for (let i = 0; i < 12; i++) {
-    if (i + 1 < first || i + 1 > last) graphic.append(svg("rect", {
-      x: x(i) - 17, y: 28, width: 34, height: 157, class: "outside-window",
-    }));
-  }
-  for (const value of new Set([0, Math.round(peak / 2), peak])) {
-    graphic.append(svg("line", { x1: 42, x2: 526, y1: y(value), y2: y(value), class: "svg-grid" }),
-      svg("text", { x: 34, y: y(value) + 4, "text-anchor": "end" }, value));
-  }
-  graphic.append(svg("polyline", { points: result.counts.map((value, i) => `${x(i)},${y(value)}`).join(" "),
-    class: "svg-line" }));
-  result.counts.forEach((value, i) => {
-    graphic.append(mark(svg("circle", { cx: x(i), cy: y(value), r: 5,
-      class: result.peakMonths.includes(i + 1) ? "peak-dot" : "regular-dot",
-      "data-month": i + 1, "data-count": value }), `${months[i]}: ${value} sales${i + 1 < first || i + 1 > last ? " recorded (outside collection window)" : ""}`),
-    svg("text", { x: x(i), y: 208, "text-anchor": "middle" }, months[i].slice(0, 3)));
+  const chart = figure("Monthly completed sales", "Y: Number of sales · X: Closing month");
+  const keys = result.peakMonths.length ? [["key-diamond", "Peak month"]] : [];
+  if (first !== 1 || last !== 12) keys.push(["key-outside", "Outside collection window"]);
+  if (keys.length) chart.append(legend(keys));
+  const inspect = pointInspector(chart, "Focus, hover, or tap a month for its sales count.");
+  return responsivePlot(chart, width => {
+    const compact = width < 465;
+    const baseline = compact ? 187 : 235;
+    const graphic = canvas(width, baseline + (compact ? 55 : 40), "Monthly sales by closing month.");
+    const left = 42;
+    const right = width - 22;
+    const dx = (right - left) / 11;
+    const x = i => left + i * dx;
+    const peak = Math.max(1, ...result.counts);
+    const y = value => baseline - value / peak * (baseline - 28);
+    for (let i = 0; i < 12; i++) {
+      if (i + 1 < first || i + 1 > last) graphic.append(svg("rect", { x: x(i) - dx / 2,
+        y: 18, width: dx, height: baseline - 18, class: "outside-window" }));
+    }
+    salesAxis(graphic, left, right, y, peak);
+    const observed = result.counts.flatMap((value, i) => i + 1 >= first && i + 1 <= last ? [`${x(i)},${y(value)}`] : []);
+    graphic.append(svg("polyline", { points: observed.join(" "), class: "svg-line" }));
+    result.counts.forEach((value, i) => {
+      const isPeak = result.peakMonths.includes(i + 1);
+      const outside = i + 1 < first || i + 1 > last;
+      const description = `${months[i]}: ${count(value)} recorded sales${outside ? " (outside collection window)" : isPeak ? " (peak month)" : ""}`;
+      const target = svg("g", { class: "chart-point", "data-month": i + 1, "data-count": value });
+      target.append(svg("circle", { cx: x(i), cy: y(value), r: compact ? 10 : 13, class: "point-hit" }));
+      if (isPeak) {
+        const r = 6;
+        target.append(svg("path", { d: `M${x(i)},${y(value) - r} l${r},${r} l-${r},${r} l-${r},-${r}z`, class: "peak-dot" }));
+      } else target.append(svg("circle", { cx: x(i), cy: y(value), r: 4, class: outside ? "outside-dot" : "regular-dot" }));
+      inspect(target, description);
+      graphic.append(target, svg("text", { x: x(i), y: baseline + 22 + (compact && i % 2 ? 18 : 0),
+        "text-anchor": "middle" }, months[i].slice(0, 3)));
+    });
+    return graphic;
   });
-  chart.append(graphic);
-  return chart;
 }
 
 function histogram(values, median) {
-  const chart = figure("Campus distance distribution", "Horizontal axis: straight-line distance (mi) · Vertical axis: sales (count)");
-  const width = 2;
-  const bins = Array(Math.max(1, Math.floor(Math.max(...values) / width) + 1)).fill(0);
-  for (const value of values) bins[Math.floor(value / width)]++;
-  const graphic = canvas(560, 230, "Distance histogram with a dashed line at the median.");
-  const x = value => 48 + value / (bins.length * width) * 475;
-  const unit = x(width) - x(0);
-  const peak = Math.max(...bins);
-  const y = value => 181 - value / peak * 125;
-  for (const value of new Set([0, Math.round(peak / 2), peak])) {
-    graphic.append(svg("line", { x1: 48, x2: 523, y1: y(value), y2: y(value), class: "svg-grid" }),
-      svg("text", { x: 41, y: y(value) + 4, "text-anchor": "end" }, value));
-  }
-  bins.forEach((value, i) => graphic.append(mark(svg("rect", { x: x(i * width) + 2, y: y(value),
-    width: unit - 4, height: 181 - y(value), class: "histogram-bar", "data-count": value }),
-  `${i * width} to under ${(i + 1) * width} mi: ${count(value)} sales`)));
-  for (let i = 0; i <= bins.length; i++) {
-    graphic.append(svg("text", { x: x(i * width), y: 203, "text-anchor": "middle" }, i * width));
-  }
-  graphic.append(mark(svg("line", { x1: x(median), x2: x(median), y1: 42, y2: 182,
-    class: "histogram-median" }), `Median: ${miles(median)}`),
-  svg("text", { x: x(median), y: 29, "text-anchor": median < width ? "start" : median > (bins.length - 1) * width ? "end" : "middle" }, `Median ${miles(median)}`));
-  chart.append(graphic);
-  return chart;
+  const chart = figure("Campus distance distribution", "Y: Number of sales · X: Miles from campus (straight line)");
+  chart.append(legend([["key-median", `Median ${miles(median)}`], ["key-context", `${count(values.length)} sales with a distance`]]));
+  const inspect = pointInspector(chart, "Focus, hover, or tap a bar for its range and sales count.");
+  const binWidth = 2;
+  const bins = Array(Math.max(1, Math.floor(Math.max(...values) / binWidth) + 1)).fill(0);
+  for (const value of values) bins[Math.floor(value / binWidth)]++;
+  return responsivePlot(chart, width => {
+    const baseline = width < 465 ? 188 : 242;
+    const graphic = canvas(width, baseline + 37, "Distance histogram with a dashed line marking the median.");
+    const left = 51;
+    const right = width - 16;
+    const x = value => left + value / (bins.length * binWidth) * (right - left);
+    const unit = x(binWidth) - left;
+    const peak = Math.max(...bins);
+    const y = value => baseline - value / peak * (baseline - 31);
+    salesAxis(graphic, left, right, y, peak);
+    bins.forEach((value, i) => {
+      const description = `${i * binWidth} to under ${(i + 1) * binWidth} mi: ${count(value)} sales`;
+      const target = svg("g", { class: "chart-point", "data-count": value });
+      target.append(svg("rect", { x: x(i * binWidth) + 1, y: Math.min(y(value), baseline - 16),
+        width: unit - 2, height: Math.max(16, baseline - y(value)), class: "point-hit" }),
+      svg("rect", { x: x(i * binWidth) + 3, y: y(value), width: Math.max(1, unit - 6),
+        height: baseline - y(value), class: "histogram-bar" }));
+      inspect(target, description);
+      graphic.append(target);
+    });
+    for (let i = 0; i <= bins.length; i++) {
+      graphic.append(svg("text", { x: x(i * binWidth), y: baseline + 22, "text-anchor": "middle" }, i * binWidth));
+    }
+    graphic.append(mark(svg("line", { x1: x(median), x2: x(median), y1: 20, y2: baseline,
+      class: "histogram-median" }), `Median: ${miles(median)}`));
+    return graphic;
+  });
 }
 
 function field(parent, id, label, options, initial) {
@@ -224,7 +347,8 @@ function renderFixed({ q1, q2, q3, q4, q5, q6 }) {
   const one = question("q1", "Highest median sale price", "Which city has the highest typical sale price?", priceRule);
   one.answer.textContent = `${q1.highest.join(", ")}: ${money(q1.rows.find(row => q1.highest.includes(row.region)).median)}.`;
   one.plot.append(bars("Median sale price by city", "Horizontal axis: median sale price (USD) · Vertical axis: city", sorted(q1.rows, "median"), {
-    fields: ["median"], format: money, highlights: q1.highest, detail: row => `${money(row.median)} · ${count(row.count)} eligible sales`,
+    fields: ["median"], format: money, scaleFormat: priceTick, highlights: q1.highest,
+    annotation: row => q1.highest.includes(row.region) ? "Highest" : null, detail: row => `${money(row.median)} · ${count(row.count)} eligible sales`,
   }));
 
   const two = question("q2", "Mean versus median sale price", "Where do average prices differ most from typical prices?",
@@ -232,8 +356,9 @@ function renderFixed({ q1, q2, q3, q4, q5, q6 }) {
   const leaders = q2.rows.filter(row => q2.largestGap.includes(row.region));
   two.answer.textContent = leaders.map(row => `${row.region} has the largest gap (${pct(row.gapPct)}). It has ${count(row.highCount)} sales above ${money(MAX_PRICE)}, including one at ${money(row.maxPrice)}; applying the eligible price range moves its mean from ${money(row.mean)} to ${money(row.validMean)}.`).join(" ");
   two.plot.append(bars("Mean and median original sale prices by city",
-    "Horizontal axis: sale price (USD) · Vertical axis: city · Upper bar: mean · Lower bar: median", sorted(q2.rows, "gapPct"), {
-      fields: ["mean", "median"], format: money, highlights: q2.largestGap,
+    "Horizontal axis: sale price (USD) · Vertical axis: city", sorted(q2.rows, "gapPct"), {
+      fields: ["mean", "median"], format: money, scaleFormat: priceTick, highlights: q2.largestGap, series: ["Mean", "Median"],
+      annotation: row => q2.largestGap.includes(row.region) ? "Largest gap" : null,
       detail: row => `Mean ${money(row.mean)} · Median ${money(row.median)} · Gap ${pct(row.gapPct)} · ${count(row.count)} sales`,
     }));
 
@@ -250,7 +375,10 @@ function renderFixed({ q1, q2, q3, q4, q5, q6 }) {
   four.answer.textContent = `Largest increase: ${q4.largestIncrease.map(region => `${region} (${pct(q4.rows.find(row => row.region === region).changePct)})`).join(", ")}. Declines: ${q4.declines.map(region => `${region} (${pct(q4.rows.find(row => row.region === region).changePct)})`).join(", ")}.`;
   four.plot.append(bars("Change in median sale price by university",
     "Horizontal axis: percentage change, centered at 0% · Vertical axis: university", sorted(q4.rows, "changePct"), {
-      fields: ["changePct"], format: pct, signed: true, highlights: q4.largestIncrease,
+      fields: ["changePct"], format: pct, signed: true, highlights: [...q4.largestIncrease, ...q4.declines],
+      annotation: row => q4.largestIncrease.includes(row.region) ? "Largest increase" :
+        q4.declines.includes(row.region) ? "Decrease" : null,
+      subline: row => `2024: ${money(row.median2024)} · n=${count(row.count2024)}   /   2025: ${money(row.median2025)} · n=${count(row.count2025)}`,
       detail: row => `2024: ${money(row.median2024)} (${count(row.count2024)} sales) · 2025: ${money(row.median2025)} (${count(row.count2025)} sales) · Change: ${pct(row.changePct)}`,
     }));
 
@@ -261,6 +389,7 @@ function renderFixed({ q1, q2, q3, q4, q5, q6 }) {
   five.plot.append(bars("Median days on market by university",
     "Horizontal axis: days from listing to contract · Vertical axis: university", sorted(q5.rows, "median", true), {
       fields: ["median"], format: days, highlights: [...q5.fastest, ...q5.slowest],
+      annotation: row => q5.fastest.includes(row.region) ? "Fastest" : q5.slowest.includes(row.region) ? "Slowest" : null,
       detail: row => `${days(row.median)} · ${count(row.count)} sales with both dates`,
     }));
 
@@ -271,9 +400,10 @@ function renderFixed({ q1, q2, q3, q4, q5, q6 }) {
   const taxPct = value => pct(value, 4);
   six.answer.textContent = `Highest: ${describe(high, q6.rows, "ratePct", taxPct)}. Lowest: ${describe(low, q6.rows, "ratePct", taxPct)}.`;
   const taxRows = sorted(q6.rows, "ratePct");
-  six.plot.append(bars("Annual property tax as a share of sale price",
+  six.plot.append(bars("Annual property tax total ÷ sale price total",
     "Horizontal axis: tax-to-price ratio (%) · Vertical axis: university", taxRows, {
-      fields: ["ratePct"], format: taxPct, highlights: [...high, ...low],
+      fields: ["ratePct"], format: taxPct, scaleFormat: pct, highlights: [...high, ...low],
+      annotation: row => high.includes(row.region) ? "Highest" : low.includes(row.region) ? "Lowest" : null,
       detail: row => `${count(row.count)} sales · Tax ${money(row.taxTotal)} · Sale price ${money(row.priceTotal)} · Ratio ${taxPct(row.ratePct)}`,
     }), table(["University", "Sales", "Annual tax total", "Sale price total", "Ratio"],
     taxRows.map(row => [row.region, count(row.count), money(row.taxTotal), money(row.priceTotal), taxPct(row.ratePct)]), "Tax ratio details"));
@@ -291,9 +421,10 @@ function renderInteractive(analysis, rows) {
     const row = result.rows.find(item => item.region === name);
     return `${name}: ${format(row.median)} (${count(row.count)} sales)`;
   }).join("; ") + "." : empty;
-  const medianBars = (title, axis, result, names, format) => bars(title,
+  const medianBars = (title, axis, result, names, format, badge) => bars(title,
     `Horizontal axis: ${axis} · Vertical axis: city`, sorted(result.rows, "median", true), {
-      fields: ["median"], format, highlights: names,
+      fields: ["median"], format, scaleFormat: format === money ? priceTick : format, highlights: names,
+      annotation: row => names.includes(row.region) ? badge : null,
       detail: row => `${row.median === null ? "N/A" : format(row.median)} · ${count(row.count)} sales`,
     });
 
@@ -302,7 +433,7 @@ function renderInteractive(analysis, rows) {
   connect([beds], () => {
     const result = analysis.q7(Number(beds.value));
     seven.answer.textContent = minimum(result, result.cheapest, money, "No eligible sales match this bedroom count.");
-    seven.plot.replaceChildren(medianBars("Median price for the selected bedroom count", "median sale price (USD)", result, result.cheapest, money));
+    seven.plot.replaceChildren(medianBars("Median price for the selected bedroom count", "median sale price (USD)", result, result.cheapest, money, "Lowest"));
   });
 
   const eight = question("q8", "Fastest markets within a price range", "Where do eligible homes in your price range go under contract fastest?",
@@ -322,7 +453,7 @@ function renderInteractive(analysis, rows) {
     }
     const result = analysis.q8(min, max);
     eight.answer.textContent = minimum(result, result.fastest, days, "No eligible sales with both dates match this range.");
-    eight.plot.replaceChildren(medianBars("Median days on market within the selected range", "days from listing to contract", result, result.fastest, days));
+    eight.plot.replaceChildren(medianBars("Median days on market within the selected range", "days from listing to contract", result, result.fastest, days, "Fastest"));
   });
 
   const nine = question("q9", "Monthly sales by city and year", "Which months recorded the most closings in the selected market?",
@@ -337,7 +468,7 @@ function renderInteractive(analysis, rows) {
     const window = partial ? ` Partial year: observed from ${firstDate.startsWith(year.value) ? firstDate : `${year.value}-01-01`} to ${lastDate.startsWith(year.value) ? lastDate : `${year.value}-12-31`}. Zeros outside the window do not describe market activity.` : "";
     const peak = result.peakMonths.length ? `Peak: ${result.peakMonths.map(i => months[i - 1]).join(", ")} (${count(Math.max(...result.counts))} sales${result.peakMonths.length > 1 ? " each" : ""}).` : "No sales were recorded for this city and year.";
     nine.answer.textContent = `${city.value}, ${year.value}. ${peak}${window}`;
-    nine.plot.replaceChildren(monthlyChart(result, first, last));
+    replaceResponsivePlot(nine.plot, monthlyChart(result, first, last));
   });
 
   const ten = question("q10", "Campus distance within budget", "How close to campus are homes within your budget that have enough bedrooms?",
@@ -348,7 +479,7 @@ function renderInteractive(analysis, rows) {
   connect([university, budget, minimumBeds], () => {
     const max = budget.valueAsNumber;
     budget.setAttribute("aria-invalid", !Number.isFinite(max));
-    ten.plot.replaceChildren();
+    replaceResponsivePlot(ten.plot);
     if (!Number.isFinite(max)) {
       ten.answer.textContent = "Enter a maximum budget.";
       return;
@@ -365,7 +496,7 @@ function renderInteractive(analysis, rows) {
     }
     const values = q10Sample(rows, ...args).map(row => row.miles_to_campus).filter(value => value !== null);
     ten.answer.textContent = `${count(result.count)} matching sales · Median straight-line distance: ${miles(result.median)} (from ${count(result.distanceCount)} distances).`;
-    ten.plot.append(histogram(values, result.median));
+    replaceResponsivePlot(ten.plot, histogram(values, result.median));
   });
 }
 

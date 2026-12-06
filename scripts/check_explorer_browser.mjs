@@ -216,9 +216,20 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
         const markerBoxes = [...map.querySelectorAll(".map-marker")].map(marker => marker.getBoundingClientRect());
         const inputsFit = [...document.querySelectorAll("#explorer-content input")].every(input =>
           input.getBoundingClientRect().right <= innerWidth && input.getBoundingClientRect().width > 0);
+        const chartGeometry = [...document.querySelectorAll("#part2 .analysis-figure, .explorer-price-chart")].every(chart => {
+          if (chart.scrollWidth > chart.clientWidth + 1) return false;
+          return [...chart.querySelectorAll(".chart-viewport svg")].every(svg => {
+            const width = svg.viewBox.baseVal.width;
+            return Math.abs(svg.getBoundingClientRect().width - width) < 2 &&
+              [...svg.querySelectorAll("text")].every(label => {
+                const box = label.getBBox();
+                return box.x >= -1 && box.x + box.width <= width + 1 && parseFloat(getComputedStyle(label).fontSize) >= 12;
+              });
+          });
+        });
         const layout = { viewport: innerWidth, theme: document.documentElement.dataset.theme,
           overflow: document.documentElement.scrollWidth > innerWidth, inputsFit, collapsed, mobileMenu,
-          menuInitiallyClosed, menuClosedAfterEscape: menu.getAttribute("aria-expanded") === "false", themeContrast,
+          menuInitiallyClosed, menuClosedAfterEscape: menu.getAttribute("aria-expanded") === "false", themeContrast, chartGeometry,
           mapWidth: Math.round(map.getBoundingClientRect().width), markers: markerBoxes.length,
           chartCount: document.querySelectorAll(".analysis-figure").length,
           insightsFit: [...document.querySelectorAll("#p1-body, #p2-body, .insight-table")].every(el =>
@@ -241,6 +252,7 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
       assert.equal(layout.theme, theme);
       assert.equal(layout.overflow, false, JSON.stringify(layout));
       assert.equal(layout.inputsFit, true, JSON.stringify(layout));
+      assert.equal(layout.chartGeometry, true, JSON.stringify(layout));
       assert.equal(layout.insightsFit, true, JSON.stringify(layout));
       assert.equal(layout.overlap, false, JSON.stringify(layout));
       assert.equal(layout.chartCount, 10);

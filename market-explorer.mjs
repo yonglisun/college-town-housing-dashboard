@@ -1,3 +1,4 @@
+import { chartDetail, chartScale, priceTick } from "./chart-details.mjs";
 import { cityKey, daysOnMarket, filterTransactions, MAX_PRICE, median, MIN_PRICE, saleYear, validPrice }
   from "./part2-analysis.mjs";
 
@@ -168,7 +169,9 @@ function buildMap(root, centers, selectCity) {
   const land = svg("g", { class: "map-land" });
   const leaders = svg("g", { class: "map-leaders" });
   graphic.append(land, leaders);
-  stage.append(graphic);
+  const hint = element("span", "", "map-city-hint");
+  hint.setAttribute("aria-hidden", "true");
+  stage.append(graphic, hint);
   const popup = element("div", "Select a city on the map to see its matching sales.", "map-popup");
   popup.setAttribute("role", "status");
   const status = element("p", "", "explorer-note");
@@ -176,7 +179,12 @@ function buildMap(root, centers, selectCity) {
   const credit = element("a", "Made with Natural Earth");
   credit.href = "https://www.naturalearthdata.com/";
   attribution.append(credit, ". City markers use the median latitude and longitude of each city’s recorded sales. Popup values use the current non-geographic filters.");
-  root.append(stage, popup, status, attribution);
+  const mapKey = element("ul", undefined, "chart-legend map-key");
+  for (const [className, label] of [["key-city", "City"],
+    ["key-selected-city", "Selected city"], ["key-leader", "Line to actual city position"]]) {
+    mapKey.append(element("li", label, className));
+  }
+  root.append(stage, mapKey, popup, status, attribution);
 
   const markers = centers.map(({ region, longitude, latitude }) => {
     const button = element("button", undefined, "map-marker");
@@ -184,7 +192,8 @@ function buildMap(root, centers, selectCity) {
     button.dataset.city = region;
     button.setAttribute("aria-label", `Select ${region}`);
     button.setAttribute("aria-pressed", "false");
-    button.title = region;
+    for (const event of ["pointerenter", "focus"]) button.addEventListener(event, () => { hint.textContent = region; });
+    for (const event of ["pointerleave", "blur"]) button.addEventListener(event, () => { hint.textContent = ""; });
     button.addEventListener("click", () => selectCity(region));
     stage.append(button);
     return { button, region, x: (longitude + 128) * 10, y: (51 - latitude) * 14 };
@@ -196,7 +205,7 @@ function buildMap(root, centers, selectCity) {
     if (!width || !height) return;
     const used = [];
     const lines = [];
-    const gap = 28;
+    const gap = width < 390 ? 30 : 33;
     for (const marker of markers) {
       const x = marker.x * width / 700;
       const y = marker.y * height / 392;
@@ -219,7 +228,9 @@ function buildMap(root, centers, selectCity) {
       if (px !== x || py !== y) lines.push(svg("line", { x1: marker.x, y1: marker.y,
         x2: px * 700 / width, y2: py * 392 / height }));
     }
-    leaders.replaceChildren(...lines);
+    leaders.replaceChildren(...lines.flatMap(line => [line, svg("circle", {
+      cx: line.getAttribute("x1"), cy: line.getAttribute("y1"), r: 1.7,
+    })]));
   }
   const resize = new ResizeObserver(place);
   resize.observe(stage);
@@ -423,26 +434,40 @@ export function mountExplorer(root, rows, centers) {
       const stats = element("div");
       card.className = "comparison-card";
       card.dataset.market = ["a", "b"][i];
-      card.append(element("h4", `Market ${["A", "B"][i]} · ${entry.market}`), stats);
+      const label = element("h4", entry.market);
+      label.prepend(element("span", `Market ${["A", "B"][i]}`, "comparison-side"));
+      card.append(label, stats);
       metricList(stats, entry);
       return card;
     }));
     renderTable();
-    const prices = result.groups.filter(row => row.medianPrice !== null)
-      .sort((a, b) => b.medianPrice - a.medianPrice);
+    const prices = [...result.groups].sort((a, b) =>
+      (b.medianPrice ?? -Infinity) - (a.medianPrice ?? -Infinity));
     const caption = element("figcaption", "Median sale price by market (USD)");
     priceChart.replaceChildren(caption);
+    const maximum = prices[0]?.medianPrice;
+    const money = metrics[0][2];
+    if (maximum) priceChart.append(chartScale([priceTick(0), priceTick(maximum / 2), priceTick(maximum)]));
+    const plot = element("div", undefined, "explorer-price-list");
     for (const row of prices) {
       const line = element("div", undefined, "explorer-price-row");
+      if (row.medianPrice === maximum && maximum !== null) line.classList.add("is-highlight");
+      const label = element("div", row.market);
+      if (row.medianPrice === maximum && maximum !== null) label.append(element("span", "Highest", "chart-badge"));
       const track = element("span", undefined, "analysis-track");
-      const fill = element("span", undefined, "analysis-fill");
-      fill.style.width = `${100 * row.medianPrice / prices[0].medianPrice}%`;
       track.setAttribute("aria-hidden", "true");
-      track.append(fill);
-      line.append(element("span", row.market), track, element("span", metrics[0][2](row.medianPrice)));
-      priceChart.append(line);
+      if (row.medianPrice !== null && maximum) {
+        const fill = element("span", undefined, "analysis-fill");
+        fill.style.width = `${100 * row.medianPrice / maximum}%`;
+        track.append(fill);
+      }
+      const value = element("span", display(row.medianPrice, money), "analysis-value");
+      const details = chartDetail(row.market, `${display(row.medianPrice, money)} · ${decimal.format(row.sales)} matching sales`);
+      line.append(label, track, value, details);
+      plot.append(line);
     }
-    if (!prices.length) priceChart.append(element("p", "No median prices for the current selection.", "explorer-note"));
+    if (!maximum) priceChart.append(element("p", "No median prices for the current selection.", "explorer-note"));
+    priceChart.append(plot);
     feedback.textContent = message;
     performance.clearMeasures("explorer-update");
     performance.measure("explorer-update", { start, end: performance.now() });

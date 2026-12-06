@@ -154,3 +154,9 @@ Copy this outline for each entry:
 - **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 1：整体视觉设计与页面布局优化。”
 - **Agent produced:** A shared light/dark visual system with local Inter, a concise homepage with direct task links, active and compact navigation, and a two-column desktop Explorer with collapsible mobile advanced filters and two-column KPIs.
 - **Checked or changed:** Ran independent Python/JavaScript verification and the Chrome regression suite. Checked both themes at 1440, 768, 390 and 320 px, sampled text and control contrast, and preserved six before/after browser pairs in the [Round 1 record](docs/design-round-1.md). Wide mobile tables remain a round 3 item. Chart encoding and P2 wording were not changed.
+
+## 2026-12-06: Design Round 2 — chart readability and analytical presentation
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 2：数据可视化与分析结果阅读体验优化。”
+- **Agent produced:** Zero-based bar scales, labels and patterns for series and highlighted outcomes, directly annotated rank slopes, and responsive monthly and distance plots with keyboard and pointer details. Explorer now has a map key and city hints; Insights uses a two-column wide layout.
+- **Checked or changed:** Compared nine independent CSV baselines, all question results, and 17 Explorer samples. Chrome checked ties, actual SVG widths and label bounds at 1440, 768, 390 and 320 px in both themes, and exact chart details. Preserved eight real browser before/after pairs in the [Round 2 record](docs/design-round-2.md). Narrow-screen wide tables remain a round 3 item.
