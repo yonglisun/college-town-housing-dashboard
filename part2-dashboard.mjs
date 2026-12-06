@@ -1,3 +1,4 @@
+import { prepareTable } from "./responsive-table.mjs";
 import { chartDetail, chartScale, priceTick } from "./chart-details.mjs";
 import { mountExplorer } from "./market-explorer.mjs";
 import { cityKey, createAnalysis, decodeTransactions, extrema, MAX_PRICE, MIN_PRICE,
@@ -120,10 +121,10 @@ const sorted = (rows, field, ascending = false) => [...rows].sort((a, b) => {
 
 function table(headers, rows, label) {
   const wrap = node("div", undefined, "analysis-table-wrap");
-  wrap.tabIndex = 0;
   wrap.setAttribute("role", "region");
   wrap.setAttribute("aria-label", label);
   const el = node("table", undefined, "analysis-table");
+  el.setAttribute("aria-label", label);
   const head = el.createTHead().insertRow();
   for (const header of headers) {
     const th = node("th", header);
@@ -131,10 +132,13 @@ function table(headers, rows, label) {
     head.append(th);
   }
   const body = el.createTBody();
-  for (const values of rows) {
+  const markRow = prepareTable(el, label.toLowerCase().replaceAll(" ", "-"), headers);
+  rows.forEach(([name, ...values], index) => {
     const row = body.insertRow();
+    row.append(node("th", name));
     values.forEach(value => row.insertCell().textContent = value);
-  }
+    markRow(row, index);
+  });
   wrap.append(el);
   return wrap;
 }
@@ -179,6 +183,7 @@ function replaceResponsivePlot(parent, chart) {
 
 function pointInspector(chart, initial) {
   const readout = node("output", initial, "chart-inspector");
+  readout.setAttribute("aria-live", "off");
   chart.append(readout);
   return (target, description) => {
     target.setAttribute("role", "button");
@@ -283,6 +288,24 @@ function monthlyChart(result, first, last) {
     });
     return graphic;
   });
+}
+
+function monthData(result, first, last) {
+  const details = node("details", undefined, "month-data");
+  details.append(node("summary", "View January–December sales counts"));
+  const list = node("dl");
+  result.counts.forEach((value, i) => {
+    const outside = i + 1 < first || i + 1 > last;
+    const group = node("div");
+    group.dataset.monthCount = String(value);
+    if (outside) group.dataset.outside = "true";
+    group.append(node("dt", months[i]), node("dd", outside
+      ? `${count(value)} recorded · outside collection window`
+      : `${count(value)} sales${result.peakMonths.includes(i + 1) ? " · peak" : ""}`));
+    list.append(group);
+  });
+  details.append(list);
+  return details;
 }
 
 function histogram(values, median) {
@@ -468,7 +491,11 @@ function renderInteractive(analysis, rows) {
     const window = partial ? ` Partial year: observed from ${firstDate.startsWith(year.value) ? firstDate : `${year.value}-01-01`} to ${lastDate.startsWith(year.value) ? lastDate : `${year.value}-12-31`}. Zeros outside the window do not describe market activity.` : "";
     const peak = result.peakMonths.length ? `Peak: ${result.peakMonths.map(i => months[i - 1]).join(", ")} (${count(Math.max(...result.counts))} sales${result.peakMonths.length > 1 ? " each" : ""}).` : "No sales were recorded for this city and year.";
     nine.answer.textContent = `${city.value}, ${year.value}. ${peak}${window}`;
+    const monthListOpen = nine.plot.querySelector(".month-data")?.open ?? false;
     replaceResponsivePlot(nine.plot, monthlyChart(result, first, last));
+    const monthList = monthData(result, first, last);
+    monthList.open = monthListOpen;
+    nine.plot.append(monthList);
   });
 
   const ten = question("q10", "Campus distance within budget", "How close to campus are homes within your budget that have enough bedrooms?",
@@ -532,6 +559,7 @@ function renderInsights({ q1, q2, q3 }) {
     header.append(th);
   }
   const body = comparison.createTBody();
+  const markInsightRow = prepareTable(comparison, "athens-insight", ["Measure", "All prices", "Eligible prices"]);
   for (const [label, before, after] of [
     ["Mean price", money(raw.mean), money(raw.validMean)],
     ["Median price", money(raw.median), money(screened.median)],
@@ -542,6 +570,7 @@ function renderInsights({ q1, q2, q3 }) {
     th.scope = "row";
     row.append(th);
     for (const value of [before, after]) row.insertCell().textContent = value;
+    markInsightRow(row, row.sectionRowIndex);
   }
   document.querySelector("#insight-price-table").replaceChildren(comparison);
   document.querySelector("#p1-body").hidden = false;
@@ -551,6 +580,10 @@ function renderInsights({ q1, q2, q3 }) {
 async function initialize() {
   performance.mark("part2-start");
   const status = document.querySelector("#analysis-status");
+  const message = document.querySelector("#analysis-status-message");
+  const announcement = document.querySelector("#analysis-announcement");
+  const pendingAnchor = location.hash && !document.getElementById(location.hash.slice(1));
+  document.getElementById("analysis-retry").addEventListener("click", () => location.reload());
   try {
     const response = await fetch("./data/part2_transactions.json");
     if (!response.ok) throw new Error(`Transaction request failed (${response.status})`);
@@ -569,14 +602,23 @@ async function initialize() {
     }
     try {
       mountExplorer(document.querySelector("#explorer-content"), rows, analysis.centers);
+      document.querySelector(".explorer-jumps").hidden = false;
     } catch (error) {
       document.querySelector("#explorer-content").textContent = "Market Explorer is temporarily unavailable.";
       console.error(error);
     }
     status.hidden = true;
+    announcement.textContent = "Transaction analysis is ready.";
+    performance.mark("part2-interactive");
+    if (pendingAnchor && location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
   } catch (error) {
     document.querySelector("#insight-data-status").textContent = "The price comparison is unavailable.";
-    status.textContent = "Transaction analysis could not load. Open the site over HTTP and refresh to try again.";
+    message.textContent = "Transaction data could not load. Retry to open Market Explorer and the analysis questions. The original overview remains available above.";
+    status.dataset.state = "error";
+    announcement.textContent = "Transaction data could not load. A retry button is available in Market Explorer.";
+    document.getElementById("analysis-retry").hidden = false;
     console.error(error);
   } finally {
     document.querySelector("#part2").setAttribute("aria-busy", "false");

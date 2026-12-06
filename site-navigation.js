@@ -34,7 +34,15 @@
   };
   toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
   navigation.addEventListener("click", event => {
-    if (event.target.closest("a")) setOpen(false);
+    const link = event.target.closest("a");
+    if (!link || !compact.matches) return;
+    const section = document.querySelector(link.hash);
+    setOpen(false);
+    const heading = section?.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   });
   header.addEventListener("keydown", event => {
     if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {

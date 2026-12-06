@@ -160,3 +160,9 @@ Copy this outline for each entry:
 - **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 2：数据可视化与分析结果阅读体验优化。”
 - **Agent produced:** Zero-based bar scales, labels and patterns for series and highlighted outcomes, directly annotated rank slopes, and responsive monthly and distance plots with keyboard and pointer details. Explorer now has a map key and city hints; Insights uses a two-column wide layout.
 - **Checked or changed:** Compared nine independent CSV baselines, all question results, and 17 Explorer samples. Chrome checked ties, actual SVG widths and label bounds at 1440, 768, 390 and 320 px in both themes, and exact chart details. Preserved eight real browser before/after pairs in the [Round 2 record](docs/design-round-2.md). Narrow-screen wide tables remain a round 3 item.
+
+## 2026-12-06: Design Round 3 — mobile usability and accessibility
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 3：移动端体验、可访问性及发布前质量优化。”
+- **Agent produced:** Narrow-screen cards within the same semantic tables, shared mobile/desktop sorting, improved touch and focus support, loading and retry feedback, a Q9 twelve-month disclosure, and a local favicon.
+- **Checked or changed:** Verified all four tables without horizontal scrolling, reran the independent data comparison and Chrome regression suite, exercised real mobile taps and slider drag, and captured success, empty, keyboard, dark, loading and error states. Ran axe and corrected the KPI definition list, then measured an uncompressed 1.6 Mbps load on localhost. Recorded evidence and remaining limits in the [Round 3 record](docs/design-round-3.md).

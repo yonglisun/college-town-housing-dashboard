@@ -74,9 +74,20 @@ try {
   await send("Network.setCacheDisabled", { cacheDisabled: true });
   const viewport = (width, height, mobile) => send("Emulation.setDeviceMetricsOverride",
     { width, height, screenWidth: width, screenHeight: height, deviceScaleFactor: 1, mobile });
-  const ready = () => until(() => evaluate(() =>
-    document.querySelector("#part2")?.getAttribute("aria-busy") === "false" &&
-    Boolean(document.querySelector("#q10")) && !!performance.getEntriesByName("part2-painted").length));
+  const ready = async () => {
+    await send("Page.bringToFront");
+    try {
+      return await until(() => evaluate(() =>
+        document.querySelector("#part2")?.getAttribute("aria-busy") === "false" &&
+        Boolean(document.querySelector("#q10")) && Boolean(performance.getEntriesByName("part2-painted").length)));
+    } catch (error) {
+      const state = await evaluate(() => ({ url: location.href, visibility: document.visibilityState,
+        busy: document.querySelector("#part2")?.getAttribute("aria-busy"),
+        message: document.querySelector("#analysis-status-message")?.textContent,
+        marks: performance.getEntriesByType("mark").map(entry => entry.name) }));
+      throw new Error(`${error.message}: ${JSON.stringify({ state, errors })}`);
+    }
+  };
   await viewport(1440, 1000, false);
   await send("Page.navigate", { url: origin });
   await ready();
@@ -84,6 +95,8 @@ try {
   const timings = () => evaluate(() => {
     const at = name => performance.getEntriesByName(`part2-${name}`).at(-1).startTime;
     return {
+      firstContentfulPaint: performance.getEntriesByName("first-contentful-paint").at(-1)?.startTime,
+      interactiveFromNavigationMs: at("interactive"), part2PaintFromNavigationMs: at("painted"),
       downloadMs: at("downloaded") - at("start"), parseDecodeMs: at("decoded") - at("downloaded"),
       renderToPaintMs: at("painted") - at("decoded"), totalMs: at("painted") - at("start"),
       bytes: performance.getEntriesByType("resource").find(resource => resource.name.endsWith("part2_transactions.json")).encodedBodySize,
@@ -102,7 +115,7 @@ try {
     return {
       bodies, words: bodies.map(words),
       values: Object.fromEntries([...p1.querySelectorAll("[data-insight]")].map(el => [el.dataset.insight, el.textContent])),
-      table: [...p1.querySelectorAll("tbody tr")].map(row => [...row.cells].map(cell => cell.textContent)),
+      table: [...p1.querySelectorAll("tbody tr")].map(row => [...row.cells].map(cell => (cell.querySelector(".mobile-cell-value") ?? cell).textContent)),
       links: ["insights", "p1", "p2"].every(id => document.querySelector(`nav a[href="#${id}"]`) && document.getElementById(id)),
       citation: document.querySelector("#methodology .methodology-intro p").textContent,
     };
@@ -295,10 +308,22 @@ try {
   const explorer = await checkExplorer({ send, evaluate, ready, viewport, origin });
   assert.deepEqual(await evaluate(() => ["p1", "p2"].map(id => document.getElementById(`${id}-body`).innerText)), insights.bodies);
   assert.deepEqual(errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")), []);
+  let release;
+  if (process.env.RELEASE_CHECK === "1") {
+    const { checkRelease } = await import("./check_release_browser.mjs");
+    release = await checkRelease({ send, evaluate, ready, viewport, origin });
+  }
+  const unexpectedErrors = errors.filter(error => {
+    if (error.params?.entry?.url?.endsWith("/explorer-basemap.json")) return false;
+    if (!release) return true;
+    return !(error.params?.entry?.url?.endsWith("/part2_transactions.json") ||
+      error.params?.args?.some(arg => arg.description?.includes("Failed to fetch")));
+  });
+  assert.deepEqual(unexpectedErrors, []);
   const ordered = latency.sort((a, b) => a - b);
   console.log(JSON.stringify({ desktop, mobile, interactionMs: {
     samples: ordered.length, median: ordered[Math.floor(ordered.length / 2)], max: ordered.at(-1),
-  }, insights: { words: insights.words, table: insights.table }, explorer, consoleErrors: errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")).length }, null, 2));
+  }, insights: { words: insights.words, table: insights.table }, explorer, release, consoleErrors: unexpectedErrors.length }, null, 2));
 } finally {
   socket?.close();
   server?.kill();

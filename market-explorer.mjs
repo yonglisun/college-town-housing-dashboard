@@ -1,3 +1,4 @@
+import { prepareTable } from "./responsive-table.mjs";
 import { chartDetail, chartScale, priceTick } from "./chart-details.mjs";
 import { cityKey, daysOnMarket, filterTransactions, MAX_PRICE, median, MIN_PRICE, saleYear, validPrice }
   from "./part2-analysis.mjs";
@@ -149,7 +150,7 @@ function metricList(parent, summary, showDomCount = true) {
     value.dataset.metric = key;
     value.dataset.value = summary[key] ?? "";
     card.append(element("dt", label), value);
-    if (key === "medianDom" && showDomCount) card.append(element("small", `${decimal.format(summary.domCount)} sales with both dates`));
+    if (key === "medianDom" && showDomCount) value.append(element("small", `${decimal.format(summary.domCount)} sales with both dates`));
     list.append(card);
   }
   parent.replaceChildren(list);
@@ -205,7 +206,7 @@ function buildMap(root, centers, selectCity) {
     if (!width || !height) return;
     const used = [];
     const lines = [];
-    const gap = width < 390 ? 30 : 33;
+    const gap = width < 390 ? 34 : 37;
     for (const marker of markers) {
       const x = marker.x * width / 700;
       const y = marker.y * height / 392;
@@ -214,7 +215,7 @@ function buildMap(root, centers, selectCity) {
         for (let i = 0; i < (radius === 0 ? 1 : 16); i++) {
           const a = i * Math.PI / 8;
           const candidate = [x + Math.cos(a) * radius, y + Math.sin(a) * radius];
-          if (candidate[0] < 14 || candidate[0] > width - 14 || candidate[1] < 14 || candidate[1] > height - 14) continue;
+          if (candidate[0] < 17 || candidate[0] > width - 17 || candidate[1] < 17 || candidate[1] > height - 17) continue;
           if (used.every(([mx, my]) => Math.hypot(mx - candidate[0], my - candidate[1]) >= gap)) {
             position = candidate;
             break;
@@ -300,16 +301,26 @@ export function mountExplorer(root, rows, centers) {
   applied.setAttribute("role", "status");
   advanced.append(extraFields, distance);
   filters.append(controls, advanced, applied, actions, feedback);
+  const showMetrics = element("a", "View KPIs", "mobile-results-link");
+  showMetrics.setAttribute("aria-label", "View matching sales KPIs");
+  showMetrics.href = "#explorer-overview";
+  actions.append(showMetrics);
   const compact = matchMedia("(max-width: 760px)");
   const syncDisclosure = () => { advanced.open = !compact.matches; };
   compact.addEventListener("change", syncDisclosure);
   syncDisclosure();
   const summary = panel(root, "Matching sales overview");
   summary.classList.add("explorer-overview");
+  summary.id = "explorer-overview";
   const empty = element("p", "", "explorer-note");
-  empty.setAttribute("role", "status");
+  const emptyReset = element("button", "Reset filters", "secondary-action empty-reset");
+  emptyReset.type = "button";
+  emptyReset.hidden = true;
+  emptyReset.addEventListener("click", () => { reset.click(); reset.focus(); });
+  const kpiAnnouncement = element("p", "", "visually-hidden");
+  kpiAnnouncement.setAttribute("role", "status");
   const cards = element("div");
-  summary.append(empty, cards);
+  summary.append(empty, emptyReset, cards, kpiAnnouncement);
   const mapRoot = panel(root, "Market map");
   mapRoot.id = "explorer-map-panel";
   let updateMap = () => {};
@@ -338,15 +349,26 @@ export function mountExplorer(root, rows, centers) {
   const priceChart = element("figure", undefined, "explorer-price-chart");
   results.append(priceChart);
   const tableWrap = element("div", undefined, "analysis-table-wrap");
-  tableWrap.tabIndex = 0;
   tableWrap.setAttribute("role", "region");
   tableWrap.setAttribute("aria-label", "Sortable market results");
   const table = element("table", undefined, "analysis-table explorer-table");
+  table.setAttribute("aria-label", "Market results");
   const headings = table.createTHead().insertRow();
   const body = table.createTBody();
   tableWrap.append(table);
-  results.append(tableWrap);
   const fields = [["market", "Market", value => value], ...metrics];
+  const sortControls = element("div", undefined, "explorer-controls mobile-sort");
+  const sortField = labeled(sortControls, "sortField", "Sort results by", "select");
+  const sortDirection = labeled(sortControls, "sortDirection", "Sort direction", "select");
+  choices(sortField, fields.map(([key, name]) => [key, name]), sort.key);
+  choices(sortDirection, [["ascending", "Ascending"], ["descending", "Descending"]], sort.direction);
+  for (const control of [sortField, sortDirection]) {
+    control.addEventListener("input", () => {
+      sort = { key: sortField.value, direction: sortDirection.value };
+      renderTable();
+    });
+  }
+  results.append(sortControls, tableWrap);
   const headers = fields.map(([key, name]) => {
     const header = element("th");
     header.scope = "col";
@@ -365,7 +387,11 @@ export function mountExplorer(root, rows, centers) {
     return { key, header, path };
   });
 
+  const markResultRow = prepareTable(table, "explorer-results", fields.map(([, name]) => name));
+
   function renderTable() {
+    sortField.value = sort.key;
+    sortDirection.value = sort.direction;
     for (const { key, header, path } of headers) {
       if (key === sort.key) header.setAttribute("aria-sort", sort.direction);
       else header.removeAttribute("aria-sort");
@@ -379,7 +405,7 @@ export function mountExplorer(root, rows, centers) {
       const order = typeof left === "string" ? left.localeCompare(right) : left - right;
       return (sort.direction === "ascending" ? order : -order) || a.market.localeCompare(b.market);
     });
-    body.replaceChildren(...ordered.map(row => {
+    body.replaceChildren(...ordered.map((row, index) => {
       const tr = element("tr");
       for (const [key, , format] of fields) {
         const cell = element(key === "market" ? "th" : "td", display(row[key], format));
@@ -387,6 +413,7 @@ export function mountExplorer(root, rows, centers) {
         cell.dataset.value = row[key] ?? "";
         tr.append(cell);
       }
+      markResultRow(tr, index);
       return tr;
     }));
   }
@@ -427,7 +454,14 @@ export function mountExplorer(root, rows, centers) {
       state.basement === "Any" ? null : `Basement: ${state.basement}`,
     ];
     applied.textContent = active.filter(Boolean).join(" · ");
-    empty.textContent = result.matching.sales ? "" : "No matching sales. Try widening the filters or select Reset Filters.";
+    empty.textContent = result.matching.sales ? "" :
+      "No matching sales. Widen the price or distance range, or reset the filters.";
+    emptyReset.hidden = result.matching.sales > 0;
+    const metricsText = metrics.filter(([key]) => key !== "sales").map(([key, label, format]) =>
+      `${label}: ${display(result.matching[key], format)}`).join(". ");
+    const verbal = result.matching.sales ?
+      `${decimal.format(result.matching.sales)} matching sales. ${metricsText}.` : empty.textContent;
+    if (kpiAnnouncement.textContent !== verbal) kpiAnnouncement.textContent = verbal;
     updateMap(state, result);
     compared.replaceChildren(...result.comparison.map((entry, i) => {
       const card = element("article");

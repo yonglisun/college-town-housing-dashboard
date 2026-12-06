@@ -1,0 +1,119 @@
+{
+  "desktop": {
+    "firstContentfulPaint": 92,
+    "interactiveFromNavigationMs": 209.89999997615814,
+    "part2PaintFromNavigationMs": 231.0999999642372,
+    "downloadMs": 26.899999976158142,
+    "parseDecodeMs": 35.80000001192093,
+    "renderToPaintMs": 121.39999997615814,
+    "totalMs": 184.0999999642372,
+    "bytes": 6472702,
+    "horizontalOverflow": false,
+    "chartCount": 10
+  },
+  "mobile": {
+    "firstContentfulPaint": 60,
+    "interactiveFromNavigationMs": 177.19999998807907,
+    "part2PaintFromNavigationMs": 197.69999998807907,
+    "downloadMs": 22.69999998807907,
+    "parseDecodeMs": 29.600000023841858,
+    "renderToPaintMs": 122.69999998807907,
+    "totalMs": 175,
+    "bytes": 6472702,
+    "horizontalOverflow": false,
+    "chartCount": 10
+  },
+  "interactionMs": {
+    "samples": 21,
+    "median": 32.10000002384186,
+    "max": 32.59999996423721
+  },
+  "insights": {
+    "words": [
+      225,
+      232
+    ],
+    "table": [
+      [
+        "Mean price",
+        "$491,376.90",
+        "$455,638.72"
+      ],
+      [
+        "Median price",
+        "$370,000",
+        "$370,000"
+      ],
+      [
+        "Rank by mean",
+        "9th",
+        "11th"
+      ]
+    ]
+  },
+  "explorer": {
+    "independentCases": 17,
+    "layoutChecks": 8,
+    "contrasts": {
+      "light": {
+        "body": 13.22,
+        "auxiliary": 6.25,
+        "controlText": 14.18,
+        "controlBoundary": 3.89,
+        "primaryAction": 5.42
+      },
+      "dark": {
+        "body": 15.2,
+        "auxiliary": 8.51,
+        "controlText": 11.26,
+        "controlBoundary": 4.96,
+        "primaryAction": 5.42
+      }
+    },
+    "updateMs": {
+      "median": 7.400000035762787,
+      "max": 35.40000003576279
+    }
+  },
+  "release": {
+    "labels": {
+      "count": 25,
+      "unlabeled": []
+    },
+    "axeChecks": {
+      "light": {
+        "passes": 35,
+        "incomplete": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": []
+      },
+      "dark": {
+        "passes": 35,
+        "incomplete": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": []
+      }
+    },
+    "throttled": {
+      "firstContentfulPaint": 1092,
+      "jsonDownloadMs": 33643.5,
+      "parseDecodeMs": 72,
+      "part2PaintFromNavigationMs": 35420,
+      "part2ReadyFromNavigationMs": 35397.39999997616,
+      "bytes": 6472702
+    },
+    "viewportInteractions": {
+      "ex-bedrooms": 29.8,
+      "q7-beds": 25,
+      "q8-high": 33.3,
+      "q9-year": 33.2,
+      "q10-budget": 33.2
+    },
+    "profile": "150 ms latency, 1.6 Mbps down, 0.75 Mbps up"
+  },
+  "consoleErrors": 0
+}

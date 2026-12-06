@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare home sale prices, market activity, and time on market across 18 U.S. college towns.">
   <title>College Town Housing Market Dashboard</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
@@ -15,7 +15,7 @@
   <script type="module" src="part2-dashboard.mjs"></script>
 </head>
 <body>
-  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <a class="skip-link" href="#top">Skip to main content</a>
 
   <header class="site-header">
     <a class="brand" href="#top" aria-label="College Town Housing home">
@@ -27,6 +27,7 @@
       </span>
       <span>College Town Housing</span>
     </a>
+    <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Menu</button>
     <nav id="site-navigation" class="analysis-nav" aria-label="Main navigation">
       <a href="#market-explorer">Market Explorer</a>
       <a href="#market-analysis">Market Analysis</a>
@@ -34,11 +35,10 @@
       <a href="#insights">Insights</a>
       <a href="#methodology">Data and Methods</a>
     </nav>
-    <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Menu</button>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
         <h1 id="page-title">College Town Housing Market Dashboard</h1>
@@ -140,12 +140,16 @@
       </div>
     </section>
 
+    <p id="analysis-announcement" class="visually-hidden" role="status">Loading historical transaction data.</p>
     <div class="analysis" id="part2" aria-busy="true">
-      <p id="analysis-status" role="status">Loading transaction data…</p>
       <section id="market-explorer" aria-labelledby="explorer-title">
         <h2 id="explorer-title">Market Explorer</h2>
         <p>Filter historical sales, compare markets, and inspect the results.</p>
-        <nav class="explorer-jumps" aria-label="Market Explorer sections">
+        <div id="analysis-status" class="analysis-status">
+          <p id="analysis-status-message" role="status">Loading historical transaction data…</p>
+          <button id="analysis-retry" class="secondary-action" type="button" hidden>Retry loading data</button>
+        </div>
+        <nav class="explorer-jumps" aria-label="Market Explorer sections" hidden>
           <a href="#explorer-map-panel">Map</a>
           <a href="#explorer-compare-panel">Compare Markets</a>
           <a href="#explorer-results-panel">Results Table</a>

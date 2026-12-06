@@ -147,7 +147,7 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
   await reset();
   const tableState = (label = null) => evaluate(label => {
     const headers = [...document.querySelectorAll(".explorer-table thead th")];
-    if (label) headers.find(th => th.textContent === label).querySelector("button").click();
+    if (label) headers.find(th => th.querySelector("button").textContent === label).querySelector("button").click();
     const active = headers.findIndex(th => th.hasAttribute("aria-sort"));
     return { direction: headers[active].getAttribute("aria-sort"),
       values: [...document.querySelectorAll(".explorer-table tbody tr")].map(row => row.children[active].dataset.value) };
@@ -227,9 +227,18 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
               });
           });
         });
+        const tables = [...document.querySelectorAll("main table")];
+        const noTableScroll = tables.every(table =>
+          table.getBoundingClientRect().right <= innerWidth + 1 &&
+          table.scrollWidth <= table.clientWidth + 1 &&
+          table.parentElement.scrollWidth <= table.parentElement.clientWidth + 1);
+        const tableSemantics = tables.every(table => table.tHead && table.tBodies.length &&
+          [...table.tBodies[0].rows].every(row => row.cells.length === table.tHead.rows[0].cells.length &&
+            row.cells[0].scope === "row" && [...row.cells].every(cell => cell.headers.split(" ").every(id => document.getElementById(id)))));
         const layout = { viewport: innerWidth, theme: document.documentElement.dataset.theme,
           overflow: document.documentElement.scrollWidth > innerWidth, inputsFit, collapsed, mobileMenu,
           menuInitiallyClosed, menuClosedAfterEscape: menu.getAttribute("aria-expanded") === "false", themeContrast, chartGeometry,
+          noTableScroll, tableSemantics, tableCount: tables.length,
           mapWidth: Math.round(map.getBoundingClientRect().width), markers: markerBoxes.length,
           chartCount: document.querySelectorAll(".analysis-figure").length,
           insightsFit: [...document.querySelectorAll("#p1-body, #p2-body, .insight-table")].every(el =>
@@ -254,6 +263,9 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
       assert.equal(layout.inputsFit, true, JSON.stringify(layout));
       assert.equal(layout.chartGeometry, true, JSON.stringify(layout));
       assert.equal(layout.insightsFit, true, JSON.stringify(layout));
+      assert.equal(layout.tableCount, 4);
+      assert.equal(layout.noTableScroll, true, JSON.stringify(layout));
+      assert.equal(layout.tableSemantics, true, JSON.stringify(layout));
       assert.equal(layout.overlap, false, JSON.stringify(layout));
       assert.equal(layout.chartCount, 10);
       assert.equal(layout.markers, 18);
