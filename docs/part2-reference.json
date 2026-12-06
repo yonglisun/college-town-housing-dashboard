@@ -1,0 +1,1735 @@
+{
+  "cases": {
+    "q7": [
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ],
+      [
+        99
+      ]
+    ],
+    "q8": [
+      [
+        10000,
+        250000
+      ],
+      [
+        250000,
+        500000
+      ],
+      [
+        500000,
+        9000000
+      ],
+      [
+        0,
+        9999
+      ]
+    ],
+    "q9": [
+      [
+        "Ann Arbor, MI",
+        2024
+      ],
+      [
+        "Madison, WI",
+        2025
+      ],
+      [
+        "Gainesville, FL",
+        2026
+      ]
+    ],
+    "q10": [
+      [
+        "Purdue University",
+        250000,
+        3
+      ],
+      [
+        "University of Michigan",
+        700000,
+        4
+      ],
+      [
+        "University of Wisconsin-Madison",
+        9000000,
+        2
+      ],
+      [
+        "University of Florida",
+        9999,
+        2
+      ]
+    ]
+  },
+  "baseline": {
+    "rows": 35442,
+    "uniqueIds": 35442,
+    "cities": 18,
+    "universities": 11,
+    "validPrice": 35371,
+    "dom": 28042,
+    "validDom": 28028,
+    "q6": 34683,
+    "saleDate": 35436
+  },
+  "fixed": {
+    "q1": {
+      "rows": [
+        {
+          "region": "Ann Arbor, MI",
+          "count": 3007,
+          "median": 572000
+        },
+        {
+          "region": "Athens, GA",
+          "count": 2805,
+          "median": 370000
+        },
+        {
+          "region": "Carrboro, NC",
+          "count": 205,
+          "median": 605000
+        },
+        {
+          "region": "Champaign, IL",
+          "count": 2285,
+          "median": 240000
+        },
+        {
+          "region": "Chapel Hill, NC",
+          "count": 2705,
+          "median": 734000
+        },
+        {
+          "region": "Charlottesville, VA",
+          "count": 2759,
+          "median": 613000
+        },
+        {
+          "region": "Davis, CA",
+          "count": 941,
+          "median": 889000
+        },
+        {
+          "region": "Gainesville, FL",
+          "count": 5467,
+          "median": 350000
+        },
+        {
+          "region": "Iowa City, IA",
+          "count": 1909,
+          "median": 342000
+        },
+        {
+          "region": "Lafayette, IN",
+          "count": 3053,
+          "median": 260000
+        },
+        {
+          "region": "Madison, WI",
+          "count": 5061,
+          "median": 421000
+        },
+        {
+          "region": "Middleton, WI",
+          "count": 645,
+          "median": 611000
+        },
+        {
+          "region": "Newberry, FL",
+          "count": 152,
+          "median": 439995.0
+        },
+        {
+          "region": "Pittsboro, NC",
+          "count": 92,
+          "median": 876985.5
+        },
+        {
+          "region": "Savoy, IL",
+          "count": 247,
+          "median": 402700
+        },
+        {
+          "region": "State College, PA",
+          "count": 1348,
+          "median": 430000.0
+        },
+        {
+          "region": "Urbana, IL",
+          "count": 1131,
+          "median": 229900
+        },
+        {
+          "region": "West Lafayette, IN",
+          "count": 1559,
+          "median": 379900
+        }
+      ],
+      "highest": [
+        "Davis, CA"
+      ]
+    },
+    "q2": {
+      "rows": [
+        {
+          "region": "Ann Arbor, MI",
+          "count": 3021,
+          "mean": 656991.9867593512,
+          "median": 571000,
+          "gapPct": 15.059892602338216,
+          "lowCount": 12,
+          "highCount": 2,
+          "maxPrice": 12800000,
+          "validMean": 653387.5610242767
+        },
+        {
+          "region": "Athens, GA",
+          "count": 2814,
+          "mean": 491376.8958777541,
+          "median": 370000.0,
+          "gapPct": 32.80456645344705,
+          "lowCount": 5,
+          "highCount": 4,
+          "maxPrice": 81510000,
+          "validMean": 455638.72442067735
+        },
+        {
+          "region": "Carrboro, NC",
+          "count": 208,
+          "mean": 612494.6586538461,
+          "median": 601250.0,
+          "gapPct": 1.8702134975211853,
+          "lowCount": 3,
+          "highCount": 0,
+          "maxPrice": 2400000,
+          "validMean": 621410.1463414634
+        },
+        {
+          "region": "Champaign, IL",
+          "count": 2286,
+          "mean": 277275.69947506563,
+          "median": 240000.0,
+          "gapPct": 15.531541447944011,
+          "lowCount": 1,
+          "highCount": 0,
+          "maxPrice": 4500000,
+          "validMean": 277393.76323851204
+        },
+        {
+          "region": "Chapel Hill, NC",
+          "count": 2716,
+          "mean": 837117.0795287187,
+          "median": 735000.0,
+          "gapPct": 13.893480207988942,
+          "lowCount": 3,
+          "highCount": 8,
+          "maxPrice": 6625000,
+          "validMean": 823824.2099815157
+        },
+        {
+          "region": "Charlottesville, VA",
+          "count": 2775,
+          "mean": 795161.4504504504,
+          "median": 615000,
+          "gapPct": 29.294544788691123,
+          "lowCount": 1,
+          "highCount": 15,
+          "maxPrice": 10000000,
+          "validMean": 759055.1014860456
+        },
+        {
+          "region": "Davis, CA",
+          "count": 941,
+          "mean": 976896.1424017004,
+          "median": 889000,
+          "gapPct": 9.887080135174395,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 4120000,
+          "validMean": 976896.1424017004
+        },
+        {
+          "region": "Gainesville, FL",
+          "count": 5477,
+          "mean": 403359.0887347088,
+          "median": 350000,
+          "gapPct": 15.24545392420251,
+          "lowCount": 8,
+          "highCount": 2,
+          "maxPrice": 39502000,
+          "validMean": 394709.4216206329
+        },
+        {
+          "region": "Iowa City, IA",
+          "count": 1909,
+          "mean": 389733.9916186485,
+          "median": 342000,
+          "gapPct": 13.957307490832902,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 1900000,
+          "validMean": 389733.9916186485
+        },
+        {
+          "region": "Lafayette, IN",
+          "count": 3057,
+          "mean": 282796.6627412496,
+          "median": 260000,
+          "gapPct": 8.767947208172925,
+          "lowCount": 4,
+          "highCount": 0,
+          "maxPrice": 1350000,
+          "validMean": 283162.2495905667
+        },
+        {
+          "region": "Madison, WI",
+          "count": 5061,
+          "mean": 477144.4426002766,
+          "median": 421000,
+          "gapPct": 13.335972114079954,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 3869500,
+          "validMean": 477144.4426002766
+        },
+        {
+          "region": "Middleton, WI",
+          "count": 645,
+          "mean": 709295.4046511628,
+          "median": 611000,
+          "gapPct": 16.087627602481636,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 4750000,
+          "validMean": 709295.4046511628
+        },
+        {
+          "region": "Newberry, FL",
+          "count": 152,
+          "mean": 497059.6118421053,
+          "median": 439995.0,
+          "gapPct": 12.96937734340283,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 1903431,
+          "validMean": 497059.6118421053
+        },
+        {
+          "region": "Pittsboro, NC",
+          "count": 92,
+          "mean": 954456.8478260869,
+          "median": 876985.5,
+          "gapPct": 8.833823116355621,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 1793931,
+          "validMean": 954456.8478260869
+        },
+        {
+          "region": "Savoy, IL",
+          "count": 247,
+          "mean": 420053.16194331984,
+          "median": 402700,
+          "gapPct": 4.309203363128839,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 1175000,
+          "validMean": 420053.16194331984
+        },
+        {
+          "region": "State College, PA",
+          "count": 1351,
+          "mean": 473504.1547002221,
+          "median": 430000,
+          "gapPct": 10.117245279121413,
+          "lowCount": 3,
+          "highCount": 0,
+          "maxPrice": 3500000,
+          "validMean": 474550.1580118694
+        },
+        {
+          "region": "Urbana, IL",
+          "count": 1131,
+          "mean": 246548.81167108755,
+          "median": 229900,
+          "gapPct": 7.241762362369529,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 2400000,
+          "validMean": 246548.81167108755
+        },
+        {
+          "region": "West Lafayette, IN",
+          "count": 1559,
+          "mean": 416652.0936497755,
+          "median": 379900,
+          "gapPct": 9.67414942084114,
+          "lowCount": 0,
+          "highCount": 0,
+          "maxPrice": 4200000,
+          "validMean": 416652.0936497755
+        }
+      ],
+      "largestGap": [
+        "Athens, GA"
+      ]
+    },
+    "q3": {
+      "rows": [
+        {
+          "region": "Ann Arbor, MI",
+          "rawMean": 656991.9867593512,
+          "validMean": 653387.5610242767,
+          "rawRank": 6,
+          "validRank": 6,
+          "change": 0
+        },
+        {
+          "region": "Athens, GA",
+          "rawMean": 491376.8958777541,
+          "validMean": 455638.72442067735,
+          "rawRank": 9,
+          "validRank": 11,
+          "change": -2
+        },
+        {
+          "region": "Carrboro, NC",
+          "rawMean": 612494.6586538461,
+          "validMean": 621410.1463414634,
+          "rawRank": 7,
+          "validRank": 7,
+          "change": 0
+        },
+        {
+          "region": "Champaign, IL",
+          "rawMean": 277275.69947506563,
+          "validMean": 277393.76323851204,
+          "rawRank": 17,
+          "validRank": 17,
+          "change": 0
+        },
+        {
+          "region": "Chapel Hill, NC",
+          "rawMean": 837117.0795287187,
+          "validMean": 823824.2099815157,
+          "rawRank": 3,
+          "validRank": 3,
+          "change": 0
+        },
+        {
+          "region": "Charlottesville, VA",
+          "rawMean": 795161.4504504504,
+          "validMean": 759055.1014860456,
+          "rawRank": 4,
+          "validRank": 4,
+          "change": 0
+        },
+        {
+          "region": "Davis, CA",
+          "rawMean": 976896.1424017004,
+          "validMean": 976896.1424017004,
+          "rawRank": 1,
+          "validRank": 1,
+          "change": 0
+        },
+        {
+          "region": "Gainesville, FL",
+          "rawMean": 403359.0887347088,
+          "validMean": 394709.4216206329,
+          "rawRank": 14,
+          "validRank": 14,
+          "change": 0
+        },
+        {
+          "region": "Iowa City, IA",
+          "rawMean": 389733.9916186485,
+          "validMean": 389733.9916186485,
+          "rawRank": 15,
+          "validRank": 15,
+          "change": 0
+        },
+        {
+          "region": "Lafayette, IN",
+          "rawMean": 282796.6627412496,
+          "validMean": 283162.2495905667,
+          "rawRank": 16,
+          "validRank": 16,
+          "change": 0
+        },
+        {
+          "region": "Madison, WI",
+          "rawMean": 477144.4426002766,
+          "validMean": 477144.4426002766,
+          "rawRank": 10,
+          "validRank": 9,
+          "change": 1
+        },
+        {
+          "region": "Middleton, WI",
+          "rawMean": 709295.4046511628,
+          "validMean": 709295.4046511628,
+          "rawRank": 5,
+          "validRank": 5,
+          "change": 0
+        },
+        {
+          "region": "Newberry, FL",
+          "rawMean": 497059.6118421053,
+          "validMean": 497059.6118421053,
+          "rawRank": 8,
+          "validRank": 8,
+          "change": 0
+        },
+        {
+          "region": "Pittsboro, NC",
+          "rawMean": 954456.8478260869,
+          "validMean": 954456.8478260869,
+          "rawRank": 2,
+          "validRank": 2,
+          "change": 0
+        },
+        {
+          "region": "Savoy, IL",
+          "rawMean": 420053.16194331984,
+          "validMean": 420053.16194331984,
+          "rawRank": 12,
+          "validRank": 12,
+          "change": 0
+        },
+        {
+          "region": "State College, PA",
+          "rawMean": 473504.1547002221,
+          "validMean": 474550.1580118694,
+          "rawRank": 11,
+          "validRank": 10,
+          "change": 1
+        },
+        {
+          "region": "Urbana, IL",
+          "rawMean": 246548.81167108755,
+          "validMean": 246548.81167108755,
+          "rawRank": 18,
+          "validRank": 18,
+          "change": 0
+        },
+        {
+          "region": "West Lafayette, IN",
+          "rawMean": 416652.0936497755,
+          "validMean": 416652.0936497755,
+          "rawRank": 13,
+          "validRank": 13,
+          "change": 0
+        }
+      ]
+    },
+    "q4": {
+      "rows": [
+        {
+          "region": "Purdue University",
+          "count2024": 1520,
+          "count2025": 1635,
+          "median2024": 301000.0,
+          "median2025": 307000,
+          "changePct": 1.9933554817275747
+        },
+        {
+          "region": "The Pennsylvania State University",
+          "count2024": 432,
+          "count2025": 459,
+          "median2024": 425000.0,
+          "median2025": 439000,
+          "changePct": 3.2941176470588234
+        },
+        {
+          "region": "The University of Iowa",
+          "count2024": 590,
+          "count2025": 706,
+          "median2024": 345000.0,
+          "median2025": 355000.0,
+          "changePct": 2.898550724637681
+        },
+        {
+          "region": "The University of North Carolina at Chapel Hill",
+          "count2024": 965,
+          "count2025": 1060,
+          "median2024": 745000,
+          "median2025": 710500.0,
+          "changePct": -4.630872483221476
+        },
+        {
+          "region": "University of California, Davis",
+          "count2024": 295,
+          "count2025": 347,
+          "median2024": 900000,
+          "median2025": 885000,
+          "changePct": -1.6666666666666667
+        },
+        {
+          "region": "University of Florida",
+          "count2024": 1862,
+          "count2025": 1950,
+          "median2024": 355000.0,
+          "median2025": 360000.0,
+          "changePct": 1.408450704225352
+        },
+        {
+          "region": "University of Georgia",
+          "count2024": 990,
+          "count2025": 948,
+          "median2024": 370950.0,
+          "median2025": 374950.0,
+          "changePct": 1.0783124410297884
+        },
+        {
+          "region": "University of Illinois Urbana-Champaign",
+          "count2024": 1215,
+          "count2025": 1179,
+          "median2024": 245000,
+          "median2025": 263500,
+          "changePct": 7.551020408163265
+        },
+        {
+          "region": "University of Michigan",
+          "count2024": 907,
+          "count2025": 1047,
+          "median2024": 571000,
+          "median2025": 585000,
+          "changePct": 2.4518388791593697
+        },
+        {
+          "region": "University of Virginia",
+          "count2024": 963,
+          "count2025": 951,
+          "median2024": 614923,
+          "median2025": 650000,
+          "changePct": 5.7042914316101365
+        },
+        {
+          "region": "University of Wisconsin-Madison",
+          "count2024": 1893,
+          "count2025": 1996,
+          "median2024": 430000,
+          "median2025": 450000.0,
+          "changePct": 4.651162790697675
+        }
+      ],
+      "largestIncrease": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "declines": [
+        "The University of North Carolina at Chapel Hill",
+        "University of California, Davis"
+      ]
+    },
+    "q5": {
+      "rows": [
+        {
+          "region": "Purdue University",
+          "count": 3896,
+          "median": 10.0
+        },
+        {
+          "region": "The Pennsylvania State University",
+          "count": 908,
+          "median": 8.0
+        },
+        {
+          "region": "The University of Iowa",
+          "count": 1248,
+          "median": 23.5
+        },
+        {
+          "region": "The University of North Carolina at Chapel Hill",
+          "count": 2408,
+          "median": 10.0
+        },
+        {
+          "region": "University of California, Davis",
+          "count": 792,
+          "median": 11.0
+        },
+        {
+          "region": "University of Florida",
+          "count": 4505,
+          "median": 25
+        },
+        {
+          "region": "University of Georgia",
+          "count": 2278,
+          "median": 27.0
+        },
+        {
+          "region": "University of Illinois Urbana-Champaign",
+          "count": 2868,
+          "median": 7.0
+        },
+        {
+          "region": "University of Michigan",
+          "count": 2448,
+          "median": 7.0
+        },
+        {
+          "region": "University of Virginia",
+          "count": 2049,
+          "median": 7
+        },
+        {
+          "region": "University of Wisconsin-Madison",
+          "count": 4628,
+          "median": 7.0
+        }
+      ],
+      "fastest": [
+        "University of Illinois Urbana-Champaign",
+        "University of Michigan",
+        "University of Virginia",
+        "University of Wisconsin-Madison"
+      ],
+      "slowest": [
+        "University of Georgia"
+      ]
+    },
+    "q6": {
+      "rows": [
+        {
+          "region": "Purdue University",
+          "count": 4405,
+          "taxTotal": 8969536.0,
+          "priceTotal": 1423523850,
+          "ratePct": 0.6300938336930568
+        },
+        {
+          "region": "The Pennsylvania State University",
+          "count": 1335,
+          "taxTotal": 6795791.0,
+          "priceTotal": 632902325,
+          "ratePct": 1.073750361084548
+        },
+        {
+          "region": "The University of Iowa",
+          "count": 1908,
+          "taxTotal": 10136022.0,
+          "priceTotal": 743991690,
+          "ratePct": 1.3623837653347983
+        },
+        {
+          "region": "The University of North Carolina at Chapel Hill",
+          "count": 2921,
+          "taxTotal": 18572061.0,
+          "priceTotal": 2380212954,
+          "ratePct": 0.7802688817733406
+        },
+        {
+          "region": "University of California, Davis",
+          "count": 925,
+          "taxTotal": 10084922.0,
+          "priceTotal": 901766620,
+          "ratePct": 1.1183516639815299
+        },
+        {
+          "region": "University of Florida",
+          "count": 5506,
+          "taxTotal": 26482946.0,
+          "priceTotal": 2194169195,
+          "ratePct": 1.2069691827024305
+        },
+        {
+          "region": "University of Georgia",
+          "count": 2789,
+          "taxTotal": 10514026.0,
+          "priceTotal": 1271822826,
+          "ratePct": 0.8266895187805035
+        },
+        {
+          "region": "University of Illinois Urbana-Champaign",
+          "count": 3636,
+          "taxTotal": 19456633.0,
+          "priceTotal": 1008225786,
+          "ratePct": 1.9297892664689296
+        },
+        {
+          "region": "University of Michigan",
+          "count": 2966,
+          "taxTotal": 29238330.0,
+          "priceTotal": 1930761583,
+          "ratePct": 1.514341815034964
+        },
+        {
+          "region": "University of Virginia",
+          "count": 2710,
+          "taxTotal": 15771539.0,
+          "priceTotal": 2054803788,
+          "ratePct": 0.7675447695836154
+        },
+        {
+          "region": "University of Wisconsin-Madison",
+          "count": 5582,
+          "taxTotal": 40307653.0,
+          "priceTotal": 2810010038,
+          "ratePct": 1.4344309256876755
+        }
+      ]
+    }
+  },
+  "dynamic": {
+    "q7": [
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 199,
+            "median": 388285
+          },
+          {
+            "region": "Athens, GA",
+            "count": 250,
+            "median": 275000.0
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 25,
+            "median": 415000
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 282,
+            "median": 150000.0
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 140,
+            "median": 395000.0
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 187,
+            "median": 395000
+          },
+          {
+            "region": "Davis, CA",
+            "count": 46,
+            "median": 660000.0
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 570,
+            "median": 200553.5
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 179,
+            "median": 225000
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 306,
+            "median": 168750.0
+          },
+          {
+            "region": "Madison, WI",
+            "count": 548,
+            "median": 335950.0
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 27,
+            "median": 399900
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 1,
+            "median": 235000
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 8,
+            "median": 617000.0
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 2,
+            "median": 137000.0
+          },
+          {
+            "region": "State College, PA",
+            "count": 110,
+            "median": 324500.0
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 152,
+            "median": 135500.0
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 69,
+            "median": 359900
+          }
+        ],
+        "cheapest": [
+          "Urbana, IL"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 1234,
+            "median": 474995.0
+          },
+          {
+            "region": "Athens, GA",
+            "count": 1314,
+            "median": 332750.0
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 95,
+            "median": 550000
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 1106,
+            "median": 215000.0
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 1035,
+            "median": 566500
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 1035,
+            "median": 525000
+          },
+          {
+            "region": "Davis, CA",
+            "count": 424,
+            "median": 780000.0
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 2859,
+            "median": 315000
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 707,
+            "median": 285000
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 1882,
+            "median": 250000.0
+          },
+          {
+            "region": "Madison, WI",
+            "count": 3001,
+            "median": 406000
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 277,
+            "median": 499900
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 32,
+            "median": 365000.0
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 39,
+            "median": 689000
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 55,
+            "median": 318500
+          },
+          {
+            "region": "State College, PA",
+            "count": 547,
+            "median": 379000
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 638,
+            "median": 225000.0
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 748,
+            "median": 322500.0
+          }
+        ],
+        "cheapest": [
+          "Champaign, IL"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 1138,
+            "median": 638250.0
+          },
+          {
+            "region": "Athens, GA",
+            "count": 945,
+            "median": 410000
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 69,
+            "median": 686250
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 628,
+            "median": 337000.0
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 976,
+            "median": 824500.0
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 1078,
+            "median": 659500.0
+          },
+          {
+            "region": "Davis, CA",
+            "count": 360,
+            "median": 1000000.0
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 1675,
+            "median": 444900
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 636,
+            "median": 385000.0
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 719,
+            "median": 334000
+          },
+          {
+            "region": "Madison, WI",
+            "count": 1194,
+            "median": 505500.0
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 237,
+            "median": 700000
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 98,
+            "median": 451430.0
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 42,
+            "median": 1231250.0
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 112,
+            "median": 400000.0
+          },
+          {
+            "region": "State College, PA",
+            "count": 485,
+            "median": 518000
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 263,
+            "median": 270000
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 556,
+            "median": 420000.0
+          }
+        ],
+        "cheapest": [
+          "Urbana, IL"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Athens, GA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Davis, CA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Madison, WI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "State College, PA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 0,
+            "median": null
+          }
+        ],
+        "cheapest": []
+      }
+    ],
+    "q8": [
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 42,
+            "median": 9.5
+          },
+          {
+            "region": "Athens, GA",
+            "count": 200,
+            "median": 18.0
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 905,
+            "median": 6
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 9,
+            "median": 6
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 24,
+            "median": 31.5
+          },
+          {
+            "region": "Davis, CA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 794,
+            "median": 22.0
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 274,
+            "median": 18.0
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 1201,
+            "median": 5
+          },
+          {
+            "region": "Madison, WI",
+            "count": 76,
+            "median": 7.0
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 1,
+            "median": 7
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 7,
+            "median": 4
+          },
+          {
+            "region": "State College, PA",
+            "count": 20,
+            "median": 11.5
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 498,
+            "median": 7.0
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 88,
+            "median": 5.0
+          }
+        ],
+        "fastest": [
+          "Savoy, IL"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 820,
+            "median": 8.0
+          },
+          {
+            "region": "Athens, GA",
+            "count": 1549,
+            "median": 26
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 47,
+            "median": 9
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 742,
+            "median": 6.0
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 331,
+            "median": 10
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 567,
+            "median": 8
+          },
+          {
+            "region": "Davis, CA",
+            "count": 9,
+            "median": 22
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 2746,
+            "median": 25.0
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 734,
+            "median": 20.0
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 1316,
+            "median": 12.0
+          },
+          {
+            "region": "Madison, WI",
+            "count": 2814,
+            "median": 6.0
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 171,
+            "median": 13
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 119,
+            "median": 91
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 171,
+            "median": 9
+          },
+          {
+            "region": "State College, PA",
+            "count": 527,
+            "median": 7
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 343,
+            "median": 11
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 963,
+            "median": 9
+          }
+        ],
+        "fastest": [
+          "Champaign, IL",
+          "Madison, WI"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 1614,
+            "median": 7.0
+          },
+          {
+            "region": "Athens, GA",
+            "count": 557,
+            "median": 33
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 103,
+            "median": 6
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 161,
+            "median": 24
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 1878,
+            "median": 11.0
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 1479,
+            "median": 7
+          },
+          {
+            "region": "Davis, CA",
+            "count": 784,
+            "median": 11.0
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 885,
+            "median": 27
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 260,
+            "median": 34.0
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 131,
+            "median": 26
+          },
+          {
+            "region": "Madison, WI",
+            "count": 1218,
+            "median": 7.0
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 393,
+            "median": 8
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 13,
+            "median": 69
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 57,
+            "median": 38
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 37,
+            "median": 32
+          },
+          {
+            "region": "State College, PA",
+            "count": 371,
+            "median": 14
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 39,
+            "median": 15
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 258,
+            "median": 23.5
+          }
+        ],
+        "fastest": [
+          "Carrboro, NC"
+        ]
+      },
+      {
+        "rows": [
+          {
+            "region": "Ann Arbor, MI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Athens, GA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Carrboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Champaign, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Chapel Hill, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Charlottesville, VA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Davis, CA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Gainesville, FL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Iowa City, IA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Lafayette, IN",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Madison, WI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Middleton, WI",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Newberry, FL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Pittsboro, NC",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Savoy, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "State College, PA",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "Urbana, IL",
+            "count": 0,
+            "median": null
+          },
+          {
+            "region": "West Lafayette, IN",
+            "count": 0,
+            "median": null
+          }
+        ],
+        "fastest": []
+      }
+    ],
+    "q9": [
+      {
+        "counts": [
+          39,
+          41,
+          71,
+          75,
+          100,
+          89,
+          98,
+          109,
+          71,
+          80,
+          75,
+          61
+        ],
+        "peakMonths": [
+          8
+        ]
+      },
+      {
+        "counts": [
+          80,
+          97,
+          112,
+          157,
+          194,
+          191,
+          187,
+          158,
+          143,
+          168,
+          132,
+          150
+        ],
+        "peakMonths": [
+          5
+        ]
+      },
+      {
+        "counts": [
+          91,
+          123,
+          101,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakMonths": [
+          2
+        ]
+      }
+    ],
+    "q10": [
+      {
+        "count": 1218,
+        "distanceCount": 1218,
+        "median": 3.4
+      },
+      {
+        "count": 822,
+        "distanceCount": 822,
+        "median": 2.9
+      },
+      {
+        "count": 5670,
+        "distanceCount": 5670,
+        "median": 4.8
+      },
+      {
+        "count": 0,
+        "distanceCount": 0,
+        "median": null
+      }
+    ]
+  },
+  "centers": [
+    {
+      "region": "Ann Arbor, MI",
+      "latitude": 42.27387,
+      "longitude": -83.75538
+    },
+    {
+      "region": "Athens, GA",
+      "latitude": 33.939884,
+      "longitude": -83.39974000000001
+    },
+    {
+      "region": "Carrboro, NC",
+      "latitude": 35.91603,
+      "longitude": -79.08142000000001
+    },
+    {
+      "region": "Champaign, IL",
+      "latitude": 40.105847999999995,
+      "longitude": -88.274215
+    },
+    {
+      "region": "Chapel Hill, NC",
+      "latitude": 35.905454500000005,
+      "longitude": -79.06153499999999
+    },
+    {
+      "region": "Charlottesville, VA",
+      "latitude": 38.052055,
+      "longitude": -78.47873
+    },
+    {
+      "region": "Davis, CA",
+      "latitude": 38.555958,
+      "longitude": -121.73547
+    },
+    {
+      "region": "Gainesville, FL",
+      "latitude": 29.660547,
+      "longitude": -82.39113
+    },
+    {
+      "region": "Iowa City, IA",
+      "latitude": 41.653187,
+      "longitude": -91.51612
+    },
+    {
+      "region": "Lafayette, IN",
+      "latitude": 40.39996,
+      "longitude": -86.86826
+    },
+    {
+      "region": "Madison, WI",
+      "latitude": 43.075317,
+      "longitude": -89.37585
+    },
+    {
+      "region": "Middleton, WI",
+      "latitude": 43.107082,
+      "longitude": -89.50132
+    },
+    {
+      "region": "Newberry, FL",
+      "latitude": 29.666048,
+      "longitude": -82.48553
+    },
+    {
+      "region": "Pittsboro, NC",
+      "latitude": 35.79755,
+      "longitude": -79.09106700000001
+    },
+    {
+      "region": "Savoy, IL",
+      "latitude": 40.057102,
+      "longitude": -88.2504
+    },
+    {
+      "region": "State College, PA",
+      "latitude": 40.79484,
+      "longitude": -77.86997
+    },
+    {
+      "region": "Urbana, IL",
+      "latitude": 40.10236,
+      "longitude": -88.1925
+    },
+    {
+      "region": "West Lafayette, IN",
+      "latitude": 40.465614,
+      "longitude": -86.922386
+    }
+  ]
+}

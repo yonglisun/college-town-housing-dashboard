@@ -124,3 +124,9 @@ Copy this outline for each entry:
 
 - **Agent produced:** Kept the JSON endpoint for GitHub Pages and added a generated JavaScript data asset that works in direct-file preview environments. The application uses the generated script first and retains the relative JSON request as a fallback. The data-build script now writes both files from the same calculated object and gives the generated assets readable file permissions.
 - **Checked or changed:** Confirmed the JSON contains 35,442 records and 18 city summaries. An HTTP test loaded the generated JavaScript asset with status 200 and displayed the correct All Cities metrics. A second test deliberately blocked that asset and confirmed the JSON fallback returned status 200 and displayed the same metrics. The Madison selector updated all four cards and highlighted Madison in both charts. The first Madison test mistakenly expected 8 days and 3.0 miles; the test exposed that mistake, the generated data was checked, and the expectation was corrected to the actual medians of 7 days and 4.6 miles. Final browser tests reported no console errors and no visible error banner.
+
+## 2026-12-06: Built and verified Part 2 calculations
+
+- **Asked (excerpt):** “现在进入 Website Project Part 2 的第二阶段：重构数据处理流程、建立分析计算模块并验证计算结果。”
+- **Agent produced:** A static transaction asset, browser calculation module for Q1–Q10, and independently generated reference results. Part 1 continues to use its original city summaries.
+- **Checked or changed:** Compared all Q1–Q6 results and 15 interactive cases between Python and JavaScript, checked boundary and missing-data cases, and verified the original inputs and Part 1 assets against the base commit.
