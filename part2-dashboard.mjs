@@ -1,3 +1,4 @@
+import { mountExplorer } from "./market-explorer.mjs";
 import { cityKey, createAnalysis, decodeTransactions, extrema, MAX_PRICE, MIN_PRICE,
   q10Sample, saleYear } from "./part2-analysis.mjs";
 
@@ -381,6 +382,12 @@ async function initialize() {
     const analysis = createAnalysis(rows);
     renderFixed(analysis.fixed);
     renderInteractive(analysis, rows);
+    try {
+      mountExplorer(document.querySelector("#explorer-content"), rows, analysis.centers);
+    } catch (error) {
+      document.querySelector("#explorer-content").textContent = "Market Explorer is temporarily unavailable.";
+      console.error(error);
+    }
     status.hidden = true;
   } catch (error) {
     status.textContent = "Transaction analysis could not load. Open the site over HTTP and refresh to try again.";

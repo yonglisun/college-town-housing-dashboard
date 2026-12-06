@@ -7,6 +7,7 @@
   <title>College Town Housing Market Dashboard</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
   <script src="data/city_market_summary.js" defer></script>
   <script src="app.js" defer></script>
   <script type="module" src="part2-dashboard.mjs"></script>
@@ -26,10 +27,12 @@
     </a>
     <nav class="analysis-nav" aria-label="Main navigation">
       <a href="#dashboard">Overview</a>
+      <a href="#market-explorer">Market Explorer</a>
       <a href="#market-analysis">Market Analysis</a>
       <a href="#interactive-analysis">Interactive Analysis</a>
-      <a href="#methodology">Methodology</a>
+      <a href="#methodology">Data and Methods</a>
     </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
   <main id="top">
@@ -144,6 +147,11 @@
 
     <div class="analysis" id="part2" aria-busy="true">
       <p id="analysis-status" role="status">Loading transaction data…</p>
+      <section id="market-explorer" aria-labelledby="explorer-title">
+        <h2 id="explorer-title">Market Explorer</h2>
+        <p>Filter completed sales by market and property characteristics. These controls apply only to Market Explorer.</p>
+        <div id="explorer-content"></div>
+      </section>
       <section id="market-analysis" aria-labelledby="market-analysis-title">
         <h2 id="market-analysis-title">Market Analysis</h2>
         <nav id="market-questions" class="question-nav" aria-label="Market questions"></nav>
@@ -157,45 +165,28 @@
       <noscript>Enable JavaScript to use the transaction analysis.</noscript>
     </div>
 
-    <section class="methodology" id="methodology" aria-labelledby="methodology-title">
+    <section class="methodology" id="methodology" aria-labelledby="methods-title">
       <div class="methodology-intro">
-        <p class="section-label">Read the numbers with confidence</p>
-        <h2 id="methodology-title">How the original overview calculates each metric</h2>
-        <p>Every figure is computed from the supplied College-town home sales dataset. Missing values remain missing and are never replaced with zero.</p>
+        <h2 id="methods-title">Data and Methods</h2>
+        <p><cite>College-town home sales dataset, version 1.0 (2026)</cite>. University of Illinois–Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026. The dataset contains 35,442 historical completed sales from March 27, 2023 to March 25, 2026, so 2023 and 2026 have partial coverage. These are historical sales, not live listings.</p>
       </div>
       <div class="rule-list">
-        <article class="rule">
-          <span>01</span>
-          <div>
-            <h3>Price</h3>
-            <p>Median sale price includes records with a sale price of at least $1,000. Four lower-price records are excluded from this metric.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>02</span>
-          <div>
-            <h3>Sales</h3>
-            <p>Each unique <code>listing_id</code> counts as one completed sale. Repeated street addresses are retained because they may represent separate units.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>03</span>
-          <div>
-            <h3>Days on market</h3>
-            <p>Days on market is the time from <code>list_date</code> to <code>contract_date</code>. Only records containing both dates are included.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>04</span>
-          <div>
-            <h3>Distance</h3>
-            <p>Campus distance is measured in straight-line miles to the nearest assigned university landmark. The dashboard reports the median.</p>
-          </div>
-        </article>
-      </div>
-      <div class="data-caveat">
-        <strong>Data context</strong>
-        <p>Sale records span March 2023 through March 2026, so 2023 and 2026 are partial years. Property types are not used because the source classifications are unreliable.</p>
+        <article class="rule"><span aria-hidden="true">01</span><div>
+          <h3>Eligible prices</h3>
+          <p>Market Explorer and the eligible-price questions use $10,000–$5,000,000 inclusive. Q2, Q3’s raw ranking and Q9 include all original prices. The original Overview retains its separate $1,000 minimum for median price.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">02</span><div>
+          <h3>Transactions and missing values</h3>
+          <p><code>listing_id</code> uniquely identifies a sale. Sales at repeated addresses are retained. Unknown basement and other feature values are distinct from No. Sales with missing closing dates can appear in All years but do not count in a selected year.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">03</span><div>
+          <h3>Days on market and distance</h3>
+          <p>Days on market = <code>contract_date − list_date</code>. Both dates are required and real zero-day sales are retained. Campus distance is straight-line mileage to the assigned campus landmark.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">04</span><div>
+          <h3>Q6 property tax ratio</h3>
+          <p>Divide total annual property tax by total sale price from the same eligible transactions. A sale qualifies when its price is in range and tax is greater than zero and less than 10% of its sale price.</p>
+        </div></article>
       </div>
     </section>
   </main>

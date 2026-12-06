@@ -56,9 +56,9 @@ try {
       errors.push(message);
     }
   });
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     pending.set(++id, { resolve, reject });
-    socket.send(JSON.stringify({ id, method, params }));
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
   });
   const evaluate = async (fn, ...args) => {
     const result = await send("Runtime.evaluate", {
@@ -214,10 +214,13 @@ try {
   assert.equal(mobile.horizontalOverflow, false);
   assert.equal(mobile.chartCount, 10);
   assert.deepEqual(errors, []);
+  const { checkExplorer } = await import("./check_explorer_browser.mjs");
+  const explorer = await checkExplorer({ send, evaluate, ready, viewport, origin });
+  assert.deepEqual(errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")), []);
   const ordered = latency.sort((a, b) => a - b);
   console.log(JSON.stringify({ desktop, mobile, interactionMs: {
     samples: ordered.length, median: ordered[Math.floor(ordered.length / 2)], max: ordered.at(-1),
-  }, consoleErrors: errors.length }, null, 2));
+  }, explorer, consoleErrors: errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")).length }, null, 2));
 } finally {
   socket?.close();
   server?.kill();
