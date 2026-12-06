@@ -30,6 +30,7 @@
       <a href="#market-explorer">Market Explorer</a>
       <a href="#market-analysis">Market Analysis</a>
       <a href="#interactive-analysis">Interactive Analysis</a>
+      <a href="#insights">Insights</a>
       <a href="#methodology">Data and Methods</a>
     </nav>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
@@ -165,10 +166,38 @@
       <noscript>Enable JavaScript to use the transaction analysis.</noscript>
     </div>
 
+    <section class="insights" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <nav class="question-nav" aria-label="Insight articles">
+        <a href="#p1">P1 · Data Quality</a>
+        <a href="#p2">P2 · Working with a Coding Agent</a>
+      </nav>
+
+      <article id="p1" class="question-card" aria-labelledby="p1-title">
+        <h3 id="p1-title">P1 · Data Quality: Some prices are impossible</h3>
+        <div class="insight-copy" id="p1-body" hidden>
+          <p>The data description sheet flags some prices as impossible. Of the <span data-insight="rawCount"></span> sales in the original file, <span data-insight="lowCount"></span> were below <span data-insight="lowerPrice"></span> and <span data-insight="highCount"></span> were above <span data-insight="upperPrice"></span>. Using those endpoints as an inclusive range leaves <span data-insight="validCount"></span> sales for the screened price analysis. The original transactions are still available for questions that use all prices.</p>
+          <p>Athens, Georgia, shows how much the rule can matter. Its highest recorded sale was <span data-insight="maxAthens"></span>. The city’s mean fell from <span data-insight="rawMean"></span> to <span data-insight="validMean"></span> after screening, while the median stayed at <span data-insight="rawMedian"></span>. The mean adds every sale price before dividing by the number of sales, so one very large price can pull it up. The median depends on the middle of the sorted list, which makes it less sensitive to extreme values.</p>
+          <p>The effect also shows up in the city rankings. Athens moved from <span data-insight="rawRank"></span> to <span data-insight="validRank"></span>, while <span data-insight="riseMarkets"></span> each moved up <span data-insight="risePlaces"></span> place. Someone using the raw mean to compare markets could come away with a different view of which cities are more expensive. For a buyer setting a budget or a team comparing markets, I would start with the median and show the price rule alongside it. A sale outside the range may be real. The cutoff defines the sample for this analysis, and a decision about luxury homes would call for a separate look at those sales.</p>
+        </div>
+        <p id="insight-data-status" class="question-rule" role="status">Loading the price comparison…</p>
+        <div id="insight-price-table"></div>
+      </article>
+
+      <article id="p2" class="question-card" aria-labelledby="p2-title">
+        <h3 id="p2-title">P2 · Working with a Coding Agent</h3>
+        <div class="insight-copy" id="p2-body">
+          <p>I first tried to work in Codex Cloud, but the cloud environment would not start. I cloned the GitHub repository to my Mac and continued with a local coding agent. Part 1 used one summary for each city. That was enough for the original dashboard, but the summaries could not answer questions that combined bedrooms, sale year, price, and distance to campus. For Part 2, I switched to a JSON file with one record per sale.</p>
+          <p>The coding agent helped build the data processing script, the JavaScript calculations, and the website features, including charts, a map, filters, and layouts for smaller screens. I used a separate Python script that reads the original CSV to check the JavaScript results. The tests covered prices exactly at the cutoffs, missing values, ties, and filters with no matches. Browser tests also checked how the controls behaved.</p>
+          <p>In a Jupyter Notebook, I could use Pandas to inspect the rows and trace each step of a calculation. SQL would also make it easy to check which records belong in a group or a filtered sample. The coding agent helped turn those rules into a working website quickly. I still needed to understand the fields, decide what counted for each question, and verify the answers. A practical workflow is to use the agent for implementation and keep an independent Python or SQL check for the results readers will see.</p>
+        </div>
+      </article>
+    </section>
+
     <section class="methodology" id="methodology" aria-labelledby="methods-title">
       <div class="methodology-intro">
         <h2 id="methods-title">Data and Methods</h2>
-        <p><cite>College-town home sales dataset, version 1.0 (2026)</cite>. University of Illinois–Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026. The dataset contains 35,442 historical completed sales from March 27, 2023 to March 25, 2026, so 2023 and 2026 have partial coverage. These are historical sales, not live listings.</p>
+        <p><cite>College-town home sales dataset, version 1.0 (2026).</cite> University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. The dataset contains 35,442 historical completed sales from March 27, 2023 to March 25, 2026, so 2023 and 2026 have partial coverage. These are historical sales, not live listings.</p>
       </div>
       <div class="rule-list">
         <article class="rule"><span aria-hidden="true">01</span><div>

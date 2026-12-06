@@ -142,3 +142,9 @@ Copy this outline for each entry:
 - **Asked (excerpt):** “现在开始 Website Project Part 2 的第四阶段：实现老师要求的全部十项网站功能（Required Features）。”
 - **Agent produced:** A separate interactive Explorer with filters, linked map, transaction-derived KPIs, shareable state, comparisons, sortable results, dark mode, and updated Data and Methods. The map uses a local Natural Earth outline and median transaction coordinates.
 - **Checked or changed:** Ran the existing question checks and compared Explorer metrics with an independent Python CSV calculation across 17 cases. Tested clipboard and separate-tab restore, both slider thumbs with pointer input, map failure fallback, and both themes at four viewport widths. This work is outside the three formal design optimization rounds.
+
+## 2026-12-06: Completed the first full Part 2 version
+
+- **Asked (excerpt):** “现在开始 Website Project Part 2 的第五阶段：完成 Insights、完善项目文档并建立完整的初版网站。”
+- **Agent produced:** P1 with a runtime Athens comparison table, P2 based on the supplied project history, a visitor-facing README, and the initial-version acceptance checklist.
+- **Checked or changed:** Verified the displayed word counts, Athens figures, and navigation in Chrome. The first 320 px check caught the P1 table inheriting a wide-table no-wrap rule, which was fixed and checked at all four widths and in both themes. Re-ran the independent data comparison and Q1–Q10 and Explorer browser checks. Part 2 remains local and the three design rounds are still pending.

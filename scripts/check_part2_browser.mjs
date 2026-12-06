@@ -94,6 +94,45 @@ try {
   const desktop = await timings();
   assert.equal(desktop.horizontalOverflow, false);
   assert.equal(desktop.chartCount, 10);
+  const insights = await evaluate(() => {
+    const words = text => [...new Intl.Segmenter("en", { granularity: "word" }).segment(text)]
+      .filter(segment => segment.isWordLike).length;
+    const bodies = ["p1", "p2"].map(id => document.getElementById(`${id}-body`).innerText);
+    const p1 = document.getElementById("p1");
+    return {
+      bodies, words: bodies.map(words),
+      values: Object.fromEntries([...p1.querySelectorAll("[data-insight]")].map(el => [el.dataset.insight, el.textContent])),
+      table: [...p1.querySelectorAll("tbody tr")].map(row => [...row.cells].map(cell => cell.textContent)),
+      links: ["insights", "p1", "p2"].every(id => document.querySelector(`nav a[href="#${id}"]`) && document.getElementById(id)),
+      citation: document.querySelector("#methodology .methodology-intro p").textContent,
+    };
+  });
+  assert(insights.links);
+  assert(insights.words.every(value => value >= 150 && value <= 300));
+  assert(insights.bodies[1].includes("Codex Cloud"));
+  assert(insights.citation.startsWith("College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026."));
+  const refRaw = reference.fixed.q2.rows.find(row => row.region === "Athens, GA");
+  const refClean = reference.fixed.q1.rows.find(row => row.region === "Athens, GA");
+  const refRank = reference.fixed.q3.rows.find(row => row.region === "Athens, GA");
+  const usd = value => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).replace(/\.00$/, "");
+  const rankNumber = value => Number(value.replace(/[^0-9]/g, ""));
+  assert.deepEqual(insights.table.slice(0, 2), [
+    ["Mean price", usd(refRaw.mean), usd(refRaw.validMean)], ["Median price", usd(refRaw.median), usd(refClean.median)],
+  ]);
+  assert.deepEqual(insights.table[2].slice(1).map(rankNumber), [refRank.rawRank, refRank.validRank]);
+  for (const [value, expected] of [
+    ["rawCount", reference.baseline.rows], ["validCount", reference.baseline.validPrice],
+    ["lowCount", reference.fixed.q2.rows.reduce((sum, row) => sum + row.lowCount, 0)],
+    ["highCount", reference.fixed.q2.rows.reduce((sum, row) => sum + row.highCount, 0)],
+  ]) assert.equal(insights.values[value], expected.toLocaleString("en-US"));
+  assert.equal(insights.values.maxAthens, usd(refRaw.maxPrice));
+  assert.equal(insights.values.riseMarkets, reference.fixed.q3.rows.filter(row => row.change === 1).map(row => row.region.split(",")[0]).join(" and "));
+  await evaluate(() => document.querySelector('nav a[href="#insights"]').click());
+  assert.equal(await evaluate(() => location.hash), "#insights");
+  await evaluate(() => document.querySelector('nav a[href="#p2"]').click());
+  assert.equal(await evaluate(() => location.hash), "#p2");
+  await evaluate(() => history.replaceState(null, "", location.pathname + location.search));
+
   const snapshot = await evaluate(() => Array.from(document.querySelectorAll("#market-results article"), card => card.innerText));
   assert.equal(snapshot.length, 6);
   for (const [i, tokens] of [
@@ -216,11 +255,12 @@ try {
   assert.deepEqual(errors, []);
   const { checkExplorer } = await import("./check_explorer_browser.mjs");
   const explorer = await checkExplorer({ send, evaluate, ready, viewport, origin });
+  assert.deepEqual(await evaluate(() => ["p1", "p2"].map(id => document.getElementById(`${id}-body`).innerText)), insights.bodies);
   assert.deepEqual(errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")), []);
   const ordered = latency.sort((a, b) => a - b);
   console.log(JSON.stringify({ desktop, mobile, interactionMs: {
     samples: ordered.length, median: ordered[Math.floor(ordered.length / 2)], max: ordered.at(-1),
-  }, explorer, consoleErrors: errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")).length }, null, 2));
+  }, insights: { words: insights.words, table: insights.table }, explorer, consoleErrors: errors.filter(error => !error.params?.entry?.url?.endsWith("/explorer-basemap.json")).length }, null, 2));
 } finally {
   socket?.close();
   server?.kill();

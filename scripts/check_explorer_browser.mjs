@@ -185,6 +185,9 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
           overflow: document.documentElement.scrollWidth > innerWidth, inputsFit,
           mapWidth: Math.round(map.getBoundingClientRect().width), markers: markerBoxes.length,
           chartCount: document.querySelectorAll(".analysis-figure").length,
+          insightsFit: [...document.querySelectorAll("#p1-body, #p2-body, .insight-table")].every(el =>
+            el.getBoundingClientRect().right <= innerWidth && el.scrollWidth <= el.clientWidth + 1 &&
+            getComputedStyle(el).visibility === "visible" && el.getBoundingClientRect().height > 0),
           overlap: markerBoxes.some((a, i) => markerBoxes.slice(i + 1).some(b =>
             Math.hypot(a.x - b.x, a.y - b.y) < 26)) };
       }, theme);
@@ -192,6 +195,7 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
       assert.equal(layout.theme, theme);
       assert.equal(layout.overflow, false, JSON.stringify(layout));
       assert.equal(layout.inputsFit, true, JSON.stringify(layout));
+      assert.equal(layout.insightsFit, true, JSON.stringify(layout));
       assert.equal(layout.overlap, false, JSON.stringify(layout));
       assert.equal(layout.chartCount, 10);
       assert.equal(layout.markers, 18);

@@ -369,6 +369,54 @@ function renderInteractive(analysis, rows) {
   });
 }
 
+function renderInsights({ q1, q2, q3 }) {
+  const region = "Athens, GA";
+  const raw = q2.rows.find(row => row.region === region);
+  const screened = q1.rows.find(row => row.region === region);
+  const rank = q3.rows.find(row => row.region === region);
+  const total = (rows, key) => rows.reduce((sum, row) => sum + row[key], 0);
+  const ordinal = value => {
+    const suffix = value % 100 >= 11 && value % 100 <= 13 ? "th" :
+      { 1: "st", 2: "nd", 3: "rd" }[value % 10] ?? "th";
+    return `${value}${suffix}`;
+  };
+  const values = {
+    rawCount: count(total(q2.rows, "count")), lowCount: count(total(q2.rows, "lowCount")),
+    highCount: count(total(q2.rows, "highCount")), validCount: count(total(q1.rows, "count")),
+    lowerPrice: money(MIN_PRICE), upperPrice: money(MAX_PRICE), maxAthens: money(raw.maxPrice),
+    rawMean: money(raw.mean), validMean: money(raw.validMean),
+    rawMedian: money(raw.median), rawRank: ordinal(rank.rawRank), validRank: ordinal(rank.validRank),
+    riseMarkets: q3.rows.filter(row => row.change === 1).map(row => row.region.split(",")[0]).join(" and "),
+    risePlaces: count(q3.rows.find(row => row.region === "Madison, WI").change),
+  };
+  for (const span of document.querySelectorAll("#p1 [data-insight]")) {
+    span.textContent = values[span.dataset.insight];
+  }
+  const comparison = node("table", undefined, "analysis-table insight-table");
+  comparison.createCaption().textContent = "Athens, GA sale prices and city rank";
+  const header = comparison.createTHead().insertRow();
+  for (const label of ["Measure", "All prices", "Eligible prices"]) {
+    const th = node("th", label);
+    th.scope = "col";
+    header.append(th);
+  }
+  const body = comparison.createTBody();
+  for (const [label, before, after] of [
+    ["Mean price", money(raw.mean), money(raw.validMean)],
+    ["Median price", money(raw.median), money(screened.median)],
+    ["Rank by mean", ordinal(rank.rawRank), ordinal(rank.validRank)],
+  ]) {
+    const row = body.insertRow();
+    const th = node("th", label);
+    th.scope = "row";
+    row.append(th);
+    for (const value of [before, after]) row.insertCell().textContent = value;
+  }
+  document.querySelector("#insight-price-table").replaceChildren(comparison);
+  document.querySelector("#p1-body").hidden = false;
+  document.querySelector("#insight-data-status").hidden = true;
+}
+
 async function initialize() {
   performance.mark("part2-start");
   const status = document.querySelector("#analysis-status");
@@ -383,6 +431,12 @@ async function initialize() {
     renderFixed(analysis.fixed);
     renderInteractive(analysis, rows);
     try {
+      renderInsights(analysis.fixed);
+    } catch (error) {
+      document.querySelector("#insight-data-status").textContent = "The price comparison is unavailable.";
+      console.error(error);
+    }
+    try {
       mountExplorer(document.querySelector("#explorer-content"), rows, analysis.centers);
     } catch (error) {
       document.querySelector("#explorer-content").textContent = "Market Explorer is temporarily unavailable.";
@@ -390,6 +444,7 @@ async function initialize() {
     }
     status.hidden = true;
   } catch (error) {
+    document.querySelector("#insight-data-status").textContent = "The price comparison is unavailable.";
     status.textContent = "Transaction analysis could not load. Open the site over HTTP and refresh to try again.";
     console.error(error);
   } finally {

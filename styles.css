@@ -661,3 +661,24 @@ footer p { margin: 0; }
 .explorer-price-chart figcaption { font-weight: 700; margin-bottom: 0.25rem; }
 .explorer-price-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(1rem, 1fr) max-content; align-items: center; gap: 0.35rem; padding: 0.16rem 0; font-size: 0.8rem; }
 .explorer-price-row .analysis-fill { background: var(--analysis-accent); }
+
+.insights {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2rem 2rem;
+  scroll-margin-top: 1rem;
+}
+.insights h2 { margin-bottom: 0.65rem; font-size: clamp(1.9rem, 4vw, 3rem); }
+.insight-copy { max-width: 75ch; }
+.insight-copy p:last-child { margin-bottom: 0; }
+.insight-table {
+  width: min(100%, 36rem);
+  margin-top: 1rem;
+  table-layout: fixed;
+}
+.insight-table caption { margin-bottom: 0.45rem; text-align: left; font-weight: 700; }
+.insight-table tbody th { background: var(--surface); }
+.analysis-table.insight-table :is(th, td) { overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 720px) {
+  .insights { padding: 0 1rem 1rem; }
+}
