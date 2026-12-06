@@ -246,15 +246,20 @@ export function mountExplorer(root, rows, centers) {
   let result;
   let sort = { key: "market", direction: "ascending" };
   const filters = panel(root, "Filters");
+  filters.classList.add("explorer-filters");
   const controls = element("div", undefined, "explorer-controls");
+  const extraFields = element("div", undefined, "explorer-controls");
+  const advanced = element("details", undefined, "explorer-advanced");
+  advanced.id = "explorer-advanced";
+  advanced.append(element("summary", "Advanced filters"));
   const inputs = {
     mode: labeled(controls, "mode", "Market type", "select"),
     market: labeled(controls, "market", "Market", "select"),
     year: labeled(controls, "year", "Closing year", "select"),
-    bedrooms: labeled(controls, "bedrooms", "Exact bedrooms", "select"),
-    minPrice: labeled(controls, "minPrice", "Minimum price (USD)", "number"),
-    maxPrice: labeled(controls, "maxPrice", "Maximum price (USD)", "number"),
-    basement: labeled(controls, "basement", "Basement", "select"),
+    bedrooms: labeled(extraFields, "bedrooms", "Exact bedrooms", "select"),
+    minPrice: labeled(extraFields, "minPrice", "Minimum price (USD)", "number"),
+    maxPrice: labeled(extraFields, "maxPrice", "Maximum price (USD)", "number"),
+    basement: labeled(extraFields, "basement", "Basement", "select"),
   };
   const distance = element("fieldset", undefined, "distance-filter");
   distance.append(element("legend", "Campus distance (straight-line miles)"));
@@ -279,13 +284,23 @@ export function mountExplorer(root, rows, centers) {
   const feedback = element("p", "", "explorer-note");
   feedback.setAttribute("role", "status");
   actions.append(reset, share);
-  filters.append(controls, distance, actions, feedback);
+  const applied = element("p", "", "active-filters");
+  applied.id = "explorer-active-filters";
+  applied.setAttribute("role", "status");
+  advanced.append(extraFields, distance);
+  filters.append(controls, advanced, applied, actions, feedback);
+  const compact = matchMedia("(max-width: 760px)");
+  const syncDisclosure = () => { advanced.open = !compact.matches; };
+  compact.addEventListener("change", syncDisclosure);
+  syncDisclosure();
   const summary = panel(root, "Matching sales overview");
+  summary.classList.add("explorer-overview");
   const empty = element("p", "", "explorer-note");
   empty.setAttribute("role", "status");
   const cards = element("div");
   summary.append(empty, cards);
   const mapRoot = panel(root, "Market map");
+  mapRoot.id = "explorer-map-panel";
   let updateMap = () => {};
   try {
     updateMap = buildMap(mapRoot, centers, market => {
@@ -297,6 +312,7 @@ export function mountExplorer(root, rows, centers) {
   }
 
   const compare = panel(root, "Compare two markets");
+  compare.id = "explorer-compare-panel";
   compare.append(element("p", "Market A and Market B use the year, bedrooms, price, distance and basement filters above. Each uses its own geographic selection.", "explorer-note"));
   const compareControls = element("div", undefined, "explorer-controls");
   inputs.compareMode = labeled(compareControls, "compareMode", "Market type for comparison", "select");
@@ -306,6 +322,7 @@ export function mountExplorer(root, rows, centers) {
   compare.append(compareControls, compared);
 
   const results = panel(root, "Market results");
+  results.id = "explorer-results-panel";
   results.append(element("p", "Select a column heading to sort. N/A values always appear last.", "explorer-note"));
   const priceChart = element("figure", undefined, "explorer-price-chart");
   results.append(priceChart);
@@ -389,6 +406,16 @@ export function mountExplorer(root, rows, centers) {
     history.replaceState(null, "", explorer.writeURL(new URL(location.href), state));
     result = explorer.calculate(state);
     metricList(cards, result.matching);
+    const active = [
+      state.market || (state.mode === "city" ? "All cities" : "All university areas"),
+      state.year || "All years",
+      state.bedrooms === null ? null : `${state.bedrooms} beds`,
+      `${metrics[0][2](state.minPrice)}–${metrics[0][2](state.maxPrice)}`,
+      state.minDistance === defaults.minDistance && state.maxDistance === defaults.maxDistance
+        ? null : `${decimal.format(state.minDistance)}–${decimal.format(state.maxDistance)} mi`,
+      state.basement === "Any" ? null : `Basement: ${state.basement}`,
+    ];
+    applied.textContent = active.filter(Boolean).join(" · ");
     empty.textContent = result.matching.sales ? "" : "No matching sales. Try widening the filters or select Reset Filters.";
     updateMap(state, result);
     compared.replaceChildren(...result.comparison.map((entry, i) => {

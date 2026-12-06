@@ -87,6 +87,8 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
   await ready();
   await assertStats(10);
   assert.equal(await evaluate(() => location.href), shared);
+  assert.match(await evaluate(() => document.getElementById("explorer-active-filters").textContent),
+    /Purdue University.*2025.*3 beds.*2–6.5 mi.*Basement: Yes/);
   await assertStats(12, "[data-market=a]");
   // Opening the copied URL in a separate browser page must reconstruct the view.
   const { targetId } = await send("Target.createTarget", { url: shared });
@@ -171,18 +173,52 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
   assert.equal(await evaluate(() => document.documentElement.dataset.theme), newTheme);
 
   const layouts = [];
+  const contrasts = {};
   for (const width of [1440, 768, 390, 320]) {
     await viewport(width, 844, width < 768);
     for (const theme of ["light", "dark"]) {
       const layout = await evaluate(async theme => {
         if (document.documentElement.dataset.theme !== theme) document.getElementById("theme-toggle").click();
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const advanced = document.getElementById("explorer-advanced");
+        const collapsed = !advanced.open;
+        const menu = document.getElementById("navigation-toggle");
+        const mobileMenu = getComputedStyle(menu).display !== "none";
+        const menuInitiallyClosed = menu.getAttribute("aria-expanded") === "false";
+        if (mobileMenu) {
+          menu.click();
+          const links = document.querySelectorAll("#site-navigation a");
+          if (![...links].every(link => link.getBoundingClientRect().width > 0)) throw new Error("Mobile navigation not discoverable");
+          menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        }
+        advanced.open = true;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const contrast = (left, right) => {
+          const lum = color => {
+            const rgb = color.match(/[\d.]+/g).slice(0, 3).map(channel => Number(channel) / 255);
+            return rgb.map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+              .reduce((total, x, i) => total + x * [0.2126, 0.7152, 0.0722][i], 0);
+          };
+          const a = lum(left), b = lum(right);
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        };
+        const styles = selector => getComputedStyle(document.querySelector(selector));
+        const panel = styles(".explorer-filters");
+        const field = styles("#ex-market");
+        const themeContrast = {
+          body: contrast(styles("body").color, styles("body").backgroundColor),
+          auxiliary: contrast(styles(".explorer-note").color, panel.backgroundColor),
+          controlText: contrast(field.color, field.backgroundColor),
+          controlBoundary: contrast(field.borderTopColor, panel.backgroundColor),
+          primaryAction: contrast(styles(".primary-action").color, styles(".primary-action").backgroundColor),
+        };
         const map = document.querySelector(".explorer-map");
         const markerBoxes = [...map.querySelectorAll(".map-marker")].map(marker => marker.getBoundingClientRect());
         const inputsFit = [...document.querySelectorAll("#explorer-content input")].every(input =>
           input.getBoundingClientRect().right <= innerWidth && input.getBoundingClientRect().width > 0);
-        return { viewport: innerWidth, theme: document.documentElement.dataset.theme,
-          overflow: document.documentElement.scrollWidth > innerWidth, inputsFit,
+        const layout = { viewport: innerWidth, theme: document.documentElement.dataset.theme,
+          overflow: document.documentElement.scrollWidth > innerWidth, inputsFit, collapsed, mobileMenu,
+          menuInitiallyClosed, menuClosedAfterEscape: menu.getAttribute("aria-expanded") === "false", themeContrast,
           mapWidth: Math.round(map.getBoundingClientRect().width), markers: markerBoxes.length,
           chartCount: document.querySelectorAll(".analysis-figure").length,
           insightsFit: [...document.querySelectorAll("#p1-body, #p2-body, .insight-table")].every(el =>
@@ -190,8 +226,18 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
             getComputedStyle(el).visibility === "visible" && el.getBoundingClientRect().height > 0),
           overlap: markerBoxes.some((a, i) => markerBoxes.slice(i + 1).some(b =>
             Math.hypot(a.x - b.x, a.y - b.y) < 26)) };
+        advanced.open = !collapsed;
+        return layout;
       }, theme);
       assert.equal(layout.viewport, width);
+      assert.equal(layout.mobileMenu, width <= 900);
+      assert.equal(layout.menuInitiallyClosed, true);
+      assert.equal(layout.menuClosedAfterEscape, true);
+      if (theme === "light") assert.equal(layout.collapsed, width <= 760);
+      for (const [name, ratio] of Object.entries(layout.themeContrast)) {
+        assert(ratio >= (name === "controlBoundary" ? 3 : 4.5), `${theme} ${name}: ${ratio}`);
+      }
+      contrasts[theme] = Object.fromEntries(Object.entries(layout.themeContrast).map(([name, ratio]) => [name, +ratio.toFixed(2)]));
       assert.equal(layout.theme, theme);
       assert.equal(layout.overflow, false, JSON.stringify(layout));
       assert.equal(layout.inputsFit, true, JSON.stringify(layout));
@@ -221,6 +267,6 @@ export async function checkExplorer({ send, evaluate, ready, viewport, origin })
   await assertStats(0);
   await send("Network.setBlockedURLs", { urls: [] });
   const ordered = latency.sort((a, b) => a - b);
-  return { independentCases: scenarios.length, layoutChecks: layouts.length,
+  return { independentCases: scenarios.length, layoutChecks: layouts.length, contrasts,
     updateMs: { median: ordered[Math.floor(ordered.length / 2)], max: ordered.at(-1) } };
 }

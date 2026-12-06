@@ -6,8 +6,10 @@
   <meta name="description" content="Compare home sale prices, market activity, and time on market across 18 U.S. college towns.">
   <title>College Town Housing Market Dashboard</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
+  <script src="site-navigation.js" defer></script>
   <script src="data/city_market_summary.js" defer></script>
   <script src="app.js" defer></script>
   <script type="module" src="part2-dashboard.mjs"></script>
@@ -25,40 +27,32 @@
       </span>
       <span>College Town Housing</span>
     </a>
-    <nav class="analysis-nav" aria-label="Main navigation">
-      <a href="#dashboard">Overview</a>
+    <nav id="site-navigation" class="analysis-nav" aria-label="Main navigation">
       <a href="#market-explorer">Market Explorer</a>
       <a href="#market-analysis">Market Analysis</a>
       <a href="#interactive-analysis">Interactive Analysis</a>
       <a href="#insights">Insights</a>
       <a href="#methodology">Data and Methods</a>
     </nav>
+    <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Menu</button>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
-        <p class="eyebrow">Housing market explorer</p>
-        <h1 id="page-title">A clearer view of college town housing.</h1>
-        <p class="hero-copy">Compare prices and market activity across 18 U.S. college towns near 11 university campuses.</p>
-        <div class="dataset-meta" aria-label="Dataset summary">
-          <span><strong>35,442</strong> completed sales</span>
-          <span><strong>2023–2026</strong> sale records</span>
+        <h1 id="page-title">College Town Housing Market Dashboard</h1>
+        <p class="hero-copy">Compare home prices, sales activity, and time on market near U.S. university campuses.</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="#market-explorer">Explore Markets</a>
+          <a class="secondary-action" href="#market-analysis">View Analysis</a>
         </div>
       </div>
-
-      <div class="hero-accent" aria-hidden="true">
-        <div class="accent-card accent-card-main">
-          <span>18 markets</span>
-          <svg viewBox="0 0 240 88">
-            <path d="M4 70C32 67 44 49 70 53s35 11 57-5 37-29 58-22 25 19 51-17"/>
-            <circle cx="127" cy="48" r="5"/>
-            <circle cx="236" cy="9" r="5"/>
-          </svg>
-        </div>
-        <div class="accent-card accent-card-small"><span>11</span> campuses</div>
-      </div>
+      <dl class="dataset-meta" aria-label="Dataset summary">
+        <div><dt>Historical sales</dt><dd>35,442</dd></div>
+        <div><dt>Cities</dt><dd>18</dd></div>
+        <div><dt>University areas</dt><dd>11</dd></div>
+      </dl>
     </section>
 
     <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title">
@@ -150,7 +144,12 @@
       <p id="analysis-status" role="status">Loading transaction data…</p>
       <section id="market-explorer" aria-labelledby="explorer-title">
         <h2 id="explorer-title">Market Explorer</h2>
-        <p>Filter completed sales by market and property characteristics. These controls apply only to Market Explorer.</p>
+        <p>Filter historical sales, compare markets, and inspect the results.</p>
+        <nav class="explorer-jumps" aria-label="Market Explorer sections">
+          <a href="#explorer-map-panel">Map</a>
+          <a href="#explorer-compare-panel">Compare Markets</a>
+          <a href="#explorer-results-panel">Results Table</a>
+        </nav>
         <div id="explorer-content"></div>
       </section>
       <section id="market-analysis" aria-labelledby="market-analysis-title">

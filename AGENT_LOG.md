@@ -148,3 +148,9 @@ Copy this outline for each entry:
 - **Asked (excerpt):** “现在开始 Website Project Part 2 的第五阶段：完成 Insights、完善项目文档并建立完整的初版网站。”
 - **Agent produced:** P1 with a runtime Athens comparison table, P2 based on the supplied project history, a visitor-facing README, and the initial-version acceptance checklist.
 - **Checked or changed:** Verified the displayed word counts, Athens figures, and navigation in Chrome. The first 320 px check caught the P1 table inheriting a wide-table no-wrap rule, which was fixed and checked at all four widths and in both themes. Re-ran the independent data comparison and Q1–Q10 and Explorer browser checks. Part 2 remains local and the three design rounds are still pending.
+
+## 2026-12-06: Design Round 1 — visual identity and page layout
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 1：整体视觉设计与页面布局优化。”
+- **Agent produced:** A shared light/dark visual system with local Inter, a concise homepage with direct task links, active and compact navigation, and a two-column desktop Explorer with collapsible mobile advanced filters and two-column KPIs.
+- **Checked or changed:** Ran independent Python/JavaScript verification and the Chrome regression suite. Checked both themes at 1440, 768, 390 and 320 px, sampled text and control contrast, and preserved six before/after browser pairs in the [Round 1 record](docs/design-round-1.md). Wide mobile tables remain a round 3 item. Chart encoding and P2 wording were not changed.
