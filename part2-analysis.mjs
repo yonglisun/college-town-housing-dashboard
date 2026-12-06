@@ -142,9 +142,13 @@ export function q9(rows, city, year) {
   return { counts, peakMonths: peak ? counts.flatMap((count, i) => count === peak ? [i + 1] : []) : [] };
 }
 
-export function q10(rows, university, budget, minBedrooms) {
-  const sample = rows.filter(row => row.university === university && validPrice(row) &&
+export function q10Sample(rows, university, budget, minBedrooms) {
+  return rows.filter(row => row.university === university && validPrice(row) &&
     row.sale_price <= budget && row.beds !== null && row.beds >= minBedrooms);
+}
+
+export function q10(rows, university, budget, minBedrooms) {
+  const sample = q10Sample(rows, university, budget, minBedrooms);
   const values = sample.map(row => row.miles_to_campus).filter(value => value !== null);
   return { count: sample.length, distanceCount: values.length, median: median(values) };
 }

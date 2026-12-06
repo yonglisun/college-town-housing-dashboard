@@ -1,0 +1,227 @@
+/** Exercise the dashboard with desktop Chrome and the saved independent reference. */
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const reference = JSON.parse(await readFile(new URL("../docs/part2-reference.json", import.meta.url), "utf8"));
+const origin = process.env.DASHBOARD_URL ?? "http://127.0.0.1:4173";
+const binary = process.env.CHROME_BIN ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const profile = await mkdtemp(join(tmpdir(), "housing-chrome-"));
+const browser = spawn(binary, ["--headless=new", "--no-first-run", "--disable-background-networking",
+  "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const server = process.env.DASHBOARD_URL ? null : spawn("python3",
+  ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", root], { stdio: "ignore" });
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function until(get) {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    try {
+      const result = await get();
+      if (result) return result;
+    } catch (error) {
+      if (attempt === 119) throw error;
+    }
+    await delay(100);
+  }
+  throw new Error("Timed out waiting for browser or server");
+}
+
+let socket;
+try {
+  const port = await until(async () => (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]);
+  const pages = await until(async () => await (await fetch(`http://127.0.0.1:${port}/json/list`)).json());
+  await until(async () => (await fetch(origin)).ok);
+  socket = new WebSocket(pages.find(page => page.type === "page").webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener("open", resolve, { once: true });
+    socket.addEventListener("error", reject, { once: true });
+  });
+  const pending = new Map();
+  const errors = [];
+  let id = 0;
+  socket.addEventListener("message", event => {
+    const message = JSON.parse(event.data);
+    if (message.id) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolve(message.result);
+    } else if (message.method === "Runtime.exceptionThrown" ||
+      (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") ||
+      (message.method === "Log.entryAdded" && message.params.entry.level === "error")) {
+      errors.push(message);
+    }
+  });
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    pending.set(++id, { resolve, reject });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async (fn, ...args) => {
+    const result = await send("Runtime.evaluate", {
+      expression: `(${fn})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true,
+    });
+    assert(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
+    return result.result.value;
+  };
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Network.enable");
+  await send("Network.setCacheDisabled", { cacheDisabled: true });
+  const viewport = (width, height, mobile) => send("Emulation.setDeviceMetricsOverride",
+    { width, height, screenWidth: width, screenHeight: height, deviceScaleFactor: 1, mobile });
+  const ready = () => until(() => evaluate(() =>
+    document.querySelector("#part2")?.getAttribute("aria-busy") === "false" &&
+    Boolean(document.querySelector("#q10")) && !!performance.getEntriesByName("part2-painted").length));
+  await viewport(1440, 1000, false);
+  await send("Page.navigate", { url: origin });
+  await ready();
+
+  const timings = () => evaluate(() => {
+    const at = name => performance.getEntriesByName(`part2-${name}`).at(-1).startTime;
+    return {
+      downloadMs: at("downloaded") - at("start"), parseDecodeMs: at("decoded") - at("downloaded"),
+      renderToPaintMs: at("painted") - at("decoded"), totalMs: at("painted") - at("start"),
+      bytes: performance.getEntriesByType("resource").find(resource => resource.name.endsWith("part2_transactions.json")).encodedBodySize,
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+      chartCount: document.querySelectorAll(".analysis-figure").length,
+    };
+  });
+  const desktop = await timings();
+  assert.equal(desktop.horizontalOverflow, false);
+  assert.equal(desktop.chartCount, 10);
+  const snapshot = await evaluate(() => Array.from(document.querySelectorAll("#market-results article"), card => card.innerText));
+  assert.equal(snapshot.length, 6);
+  for (const [i, tokens] of [
+    ["Davis, CA", "$889,000"], ["Athens, GA", "32.80%", "$81,510,000"],
+    ["Athens, GA: down 2", "Madison, WI: up 1", "State College, PA: up 1"],
+    ["7.55%", "-4.63%", "-1.67%"],
+    ["Illinois Urbana-Champaign", "Michigan", "Virginia", "Wisconsin-Madison", "7 days", "Georgia (27 days)"],
+    ["Illinois Urbana-Champaign (1.9298%)", "Purdue University (0.6301%)"],
+  ].entries()) for (const token of tokens) assert(snapshot[i].includes(token), token);
+
+  const fixedRows = await evaluate(() => Array.from(document.querySelectorAll("#market-results article"), card => ({
+    bars: [...card.querySelectorAll(".analysis-bar-row")].map(row => [row.dataset.region, row.innerText]),
+    slopes: [...card.querySelectorAll("line[data-region]")].map(line => line.textContent),
+    table: [...card.querySelectorAll("tbody tr")].map(row => row.innerText),
+  })));
+  const money = value => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).replace(/\.00$/, "");
+  const count = value => value.toLocaleString("en-US");
+  for (const [index, f] of [
+    [0, row => [money(row.median), count(row.count)]],
+    [1, row => [money(row.mean), money(row.median), `${row.gapPct.toFixed(2)}% gap`]],
+    [3, row => [`${row.changePct.toFixed(2)}%`]],
+    [4, row => [`${row.median} days`, count(row.count)]],
+    [5, row => [`${row.ratePct.toFixed(4)}%`]],
+  ]) {
+    const rows = reference.fixed[`q${index + 1}`].rows;
+    assert.equal(fixedRows[index].bars.length, rows.length);
+    for (const row of rows) {
+      const actual = fixedRows[index].bars.find(([region]) => region === row.region)[1];
+      for (const expected of f(row)) assert(actual.includes(expected), `${row.region}: ${actual} / ${expected}`);
+    }
+  }
+  assert.equal(fixedRows[2].slopes.length, 18);
+  assert.equal(fixedRows[5].table.length, 11);
+  for (const row of reference.fixed.q3.rows) assert(fixedRows[2].slopes.includes(`${row.region}: rank ${row.rawRank} → ${row.validRank}`));
+  for (const row of reference.fixed.q6.rows) {
+    const actual = fixedRows[5].table.find(line => line.startsWith(row.region + "\t"));
+    for (const value of [count(row.count), money(row.taxTotal), money(row.priceTotal)]) assert(actual.includes(value));
+  }
+
+  const latency = [];
+  async function interact(question, fields) {
+    const result = await evaluate(async (question, fields) => {
+      const start = performance.now();
+      Object.entries(fields).forEach(([id, value]) => {
+        const control = document.getElementById(id);
+        control.value = value;
+        control.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const card = document.getElementById(question);
+      return {
+        ms: performance.now() - start,
+        answer: card.querySelector(".question-answer").textContent,
+        bars: [...card.querySelectorAll(".analysis-bar-row")].map(row => [
+          row.dataset.region, row.querySelector(".analysis-value").textContent,
+          row.querySelector("small").textContent, row.classList.contains("is-highlight"),
+        ]),
+        counts: [...card.querySelectorAll("[data-count]")].map(mark => Number(mark.dataset.count)),
+        median: card.querySelector(".histogram-median")?.textContent,
+      };
+    }, question, fields);
+    latency.push(result.ms);
+    return result;
+  }
+
+  for (const question of ["q7", "q8", "q9", "q10"]) {
+    for (const [i, args] of reference.cases[question].entries()) {
+      if (question === "q7" && args[0] === 99) continue; // The UI offers only observed bedroom counts.
+      const ids = { q7: ["q7-beds"], q8: ["q8-low", "q8-high"], q9: ["q9-city", "q9-year"],
+        q10: ["q10-university", "q10-budget", "q10-beds"] }[question];
+      const result = await interact(question, Object.fromEntries(ids.map((key, j) => [key, args[j]])));
+      const expected = reference.dynamic[question][i];
+      if (question === "q7" || question === "q8") {
+        const leaders = expected.cheapest ?? expected.fastest;
+        assert.equal(result.bars.length, 18);
+        for (const row of expected.rows) {
+          assert.deepEqual(result.bars.find(([region]) => region === row.region), [
+            row.region, row.median === null ? "N/A" : question === "q7" ? money(row.median) : `${row.median} days`,
+            `${count(row.count)} sales`, leaders.includes(row.region),
+          ]);
+        }
+        for (const leader of leaders) {
+          const [, value, sample] = result.bars.find(([region]) => region === leader);
+          assert(result.answer.includes(`${leader}: ${value} (${sample})`));
+        }
+        if (!leaders.length) assert.match(result.answer, /No eligible sales/);
+      } else if (question === "q9") {
+        assert.deepEqual(result.counts, expected.counts);
+        for (const m of expected.peakMonths) assert(result.answer.includes(new Date(2024, m - 1, 2).toLocaleString("en-US", { month: "long" })));
+        assert(result.answer.includes(`${Math.max(...expected.counts)} sales`));
+        if (args[1] === 2026) assert.match(result.answer, /Partial year/);
+      } else if (expected.count) {
+        assert.equal(result.counts.reduce((a, b) => a + b), expected.distanceCount);
+        assert.equal(result.median, `Median: ${expected.median} mi`);
+        assert(result.answer.includes(`${count(expected.count)} matching sales`));
+        assert(result.answer.includes(`${expected.median} mi`));
+      } else assert.match(result.answer, /No eligible sales/);
+    }
+  }
+  assert.match((await interact("q8", { "q8-low": "", "q8-high": 100000 })).answer, /Enter both/);
+  assert.match((await interact("q8", { "q8-low": 200000, "q8-high": 100000 })).answer, /at or below/);
+  assert.match((await interact("q10", { "q10-budget": "" })).answer, /Enter a maximum budget/);
+  assert.match((await interact("q9", { "q9-year": 2023 })).answer, /Partial year/);
+  const monthlyTie = await interact("q9", { "q9-city": "Carrboro, NC", "q9-year": 2024 });
+  assert.match(monthlyTie.answer, /March, May \(7 sales each\)/);
+  assert.equal(monthlyTie.counts[2], 7);
+  assert.equal(monthlyTie.counts[4], 7);
+  // Exact endpoints, counted directly from the CSV with both dates populated.
+  for (const [price, expected] of [[10000, 0], [5000000, 1]]) {
+    const result = await interact("q8", { "q8-low": price, "q8-high": price });
+    assert.equal(result.bars.reduce((sum, row) => sum + Number(row[2].split(" ")[0].replaceAll(",", "")), 0), expected);
+  }
+  assert.deepEqual(await evaluate(() => Array.from(document.querySelectorAll("#market-results article"), card => card.innerText)), snapshot);
+  await viewport(390, 844, true);
+  await send("Page.reload", { ignoreCache: true });
+  await ready();
+  const mobile = await timings();
+  assert.equal(mobile.horizontalOverflow, false);
+  assert.equal(mobile.chartCount, 10);
+  assert.deepEqual(errors, []);
+  const ordered = latency.sort((a, b) => a - b);
+  console.log(JSON.stringify({ desktop, mobile, interactionMs: {
+    samples: ordered.length, median: ordered[Math.floor(ordered.length / 2)], max: ordered.at(-1),
+  }, consoleErrors: errors.length }, null, 2));
+} finally {
+  socket?.close();
+  server?.kill();
+  browser.kill();
+  await delay(350);
+  await rm(profile, { recursive: true, force: true });
+}

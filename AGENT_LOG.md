@@ -130,3 +130,9 @@ Copy this outline for each entry:
 - **Asked (excerpt):** “现在进入 Website Project Part 2 的第二阶段：重构数据处理流程、建立分析计算模块并验证计算结果。”
 - **Agent produced:** A static transaction asset, browser calculation module for Q1–Q10, and independently generated reference results. Part 1 continues to use its original city summaries.
 - **Checked or changed:** Compared all Q1–Q6 results and 15 interactive cases between Python and JavaScript, checked boundary and missing-data cases, and verified the original inputs and Part 1 assets against the base commit.
+
+## 2026-12-06: Added the Part 2 question dashboard
+
+- **Asked (excerpt):** “现在开始 Website Project Part 2 的第三阶段：实现 Q1–Q10 的网页展示、图表与动态交互。”
+- **Agent produced:** English Market Analysis and Interactive Analysis sections with ten linked questions, separate controls for Q7–Q10, and HTML/CSS and SVG charts. Q10's summary and histogram use the same sampled transactions.
+- **Checked or changed:** Used local HTTP and Chrome at desktop and mobile sizes to compare the charts and control results with the independent reference. Tested reversed and empty prices, exact boundaries, tied cities and months, partial years, empty results, reload, and fixed-answer isolation. Confirmed no browser errors or page-level horizontal overflow. This implementation is outside the three formal design optimization rounds.

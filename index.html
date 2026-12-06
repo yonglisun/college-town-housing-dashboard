@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data/city_market_summary.js" defer></script>
   <script src="app.js" defer></script>
+  <script type="module" src="part2-dashboard.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#dashboard">Skip to dashboard</a>
@@ -23,7 +24,12 @@
       </span>
       <span>College Town Housing</span>
     </a>
-    <a class="header-link" href="#methodology">Methodology</a>
+    <nav class="analysis-nav" aria-label="Main navigation">
+      <a href="#dashboard">Overview</a>
+      <a href="#market-analysis">Market Analysis</a>
+      <a href="#interactive-analysis">Interactive Analysis</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -136,10 +142,25 @@
       </div>
     </section>
 
+    <div class="analysis" id="part2" aria-busy="true">
+      <p id="analysis-status" role="status">Loading transaction data…</p>
+      <section id="market-analysis" aria-labelledby="market-analysis-title">
+        <h2 id="market-analysis-title">Market Analysis</h2>
+        <nav id="market-questions" class="question-nav" aria-label="Market questions"></nav>
+        <div id="market-results"></div>
+      </section>
+      <section id="interactive-analysis" aria-labelledby="interactive-analysis-title">
+        <h2 id="interactive-analysis-title">Interactive Analysis</h2>
+        <nav id="interactive-questions" class="question-nav" aria-label="Interactive questions"></nav>
+        <div id="interactive-results"></div>
+      </section>
+      <noscript>Enable JavaScript to use the transaction analysis.</noscript>
+    </div>
+
     <section class="methodology" id="methodology" aria-labelledby="methodology-title">
       <div class="methodology-intro">
         <p class="section-label">Read the numbers with confidence</p>
-        <h2 id="methodology-title">How the dashboard calculates each metric</h2>
+        <h2 id="methodology-title">How the original overview calculates each metric</h2>
         <p>Every figure is computed from the supplied College-town home sales dataset. Missing values remain missing and are never replaced with zero.</p>
       </div>
       <div class="rule-list">
