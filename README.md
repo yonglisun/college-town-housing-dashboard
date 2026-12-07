@@ -2,7 +2,7 @@
 
 An interactive website for comparing completed home sales near 11 university campuses across 18 U.S. cities. Use Market Explorer to narrow the transactions by location and property characteristics, or open Q1–Q10 to see the project's market analysis and methods.
 
-**GitHub Pages:** [College Town Housing Market Dashboard](https://yonglisun.github.io/college-town-housing-dashboard/). Pages publishes from `main`. This Part 2 version is on the local `part2-development` branch and has not been published. The public URL may still show Part 1.
+**GitHub Pages:** [College Town Housing Market Dashboard](https://yonglisun.github.io/college-town-housing-dashboard/). GitHub Pages publishes the dashboard from `main` through GitHub Actions.
 
 ## Data and features
 
