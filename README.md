@@ -1,80 +1,47 @@
 # College Town Housing Market Dashboard
 
-An interactive data website for comparing home prices and market activity across 18 U.S. college towns near 11 university campuses.
+An interactive website for comparing completed home sales near 11 university campuses across 18 U.S. cities. Use Market Explorer to narrow the transactions by location and property characteristics, or open Q1–Q10 to see the project's market analysis and methods.
 
-## Live site
+**GitHub Pages:** [College Town Housing Market Dashboard](https://yonglisun.github.io/college-town-housing-dashboard/). Pages publishes from `main`. This Part 2 version is on the local `part2-development` branch and has not been published. The public URL may still show Part 1.
 
-https://yonglisun.github.io/college-town-housing-dashboard/
+## Data and features
 
-## Dashboard features
+The dataset contains 35,442 historical sales collected in March 2026. Recorded closing dates run from March 27, 2023 through March 25, 2026. The first and last years are partial. The source describes completed sales, not live listings.
 
-- Median sale price, number of sales, median days on market, and median distance to campus
-- City selector covering all 18 markets
-- Interactive price and sales comparison charts
-- City-level context and data-availability notes
-- Responsive layouts for desktop and mobile screens
-- Keyboard-accessible chart controls and clear focus states
+- **Market Explorer:** Combine market, closing year, exact bedrooms, price, straight-line campus distance, and basement filters. The linked map, median KPIs, city or campus comparison, and sortable table update from individual sales. Copy a link to save and share the current view.
+- **Market Analysis (Q1–Q6):** Highest city median price, raw mean versus median, rank changes after price screening, university price changes from 2024 to 2025, time from listing to contract, and the aggregate property tax ratio.
+- **Interactive Analysis (Q7–Q10):** Cheapest city by exact bedrooms, fastest city within a price range, monthly sales by city and year, and campus distance for a bedroom minimum and budget. Each question has its own controls.
+- **Insights:** P1 explains the effect of extreme prices in Athens, GA. P2 reflects on using a coding agent and independent verification.
+- The site includes light and dark themes, responsive layouts, and a Data and Methods section. The original Part 1 overview is still available.
 
-The site uses plain HTML, CSS, and JavaScript. It has no build step or third-party runtime dependencies, so GitHub Pages can publish the repository root directly.
+## How the analysis works
 
-## Data and calculation rules
+Python converts the original CSV to `data/part2_transactions.json`, with one row per unique `listing_id`. It retains all sales, including repeated street addresses, preserves missing values, and keeps Unknown distinct from No. The browser uses native JavaScript modules to calculate medians and filter the static data. Charts use HTML/CSS and SVG, and the local Natural Earth basemap needs no external tile service. There is no backend or build step for GitHub Pages.
 
-The dashboard uses the College-town home sales dataset, version 1.0 (2026), collected in March 2026. The source contains 35,442 completed sale records.
+Market Explorer and applicable questions use eligible prices from $10,000 through $5,000,000, inclusive. Q2, the original-price ranking in Q3, and Q9 use unfiltered prices. Days on Market uses contract date minus listing date and requires both dates. Q6 divides annual tax totals by sale price totals for the same eligible transactions. The original Part 1 overview has its own $1,000 minimum for median sale price.
 
-- **Median sale price:** Uses records where `sale_price >= 1000`. Four lower-price records are excluded. High-price outliers are retained because the median is resistant to extreme values.
-- **Number of sales:** Counts unique `listing_id` values. Records are not deduplicated by street address because separate units can share an address.
-- **Median days on market:** Calculates `contract_date - list_date` only when both dates are present. Missing dates remain missing and are not treated as zero.
-- **Median distance to campus:** Uses `miles_to_campus`, a straight-line distance to the nearest assigned university landmark.
-- **Time range:** Sale records run from March 27, 2023 through March 25, 2026. The first and last years are partial years.
-- **Property type:** `home_type` is not used in the dashboard because its classifications are unreliable.
+A separate Python verifier reads the source CSV and compares independent calculations with JavaScript. The [saved reference results](docs/part2-reference.json) include all Q1–Q6 market values and tested Q7–Q10 inputs. Chrome tests exercise the live page, including Explorer, sharing, themes, and mobile layouts. The five original dataset files are source inputs.
 
-The five original dataset files in `data/college_town_home_sales.*` remain unchanged.
+## Run and verify locally
 
-## Project files
+From the repository root, use Python 3 and open the site via HTTP. No package installation is required for the website.
 
-| Path | Purpose |
-|---|---|
-| `index.html` | Dashboard structure and content |
-| `styles.css` | Responsive layout, visual design, and accessibility states |
-| `app.js` | Loads summary data and manages filters, metrics, and charts |
-| `scripts/build_dashboard_data.py` | Rebuilds dashboard metrics from the source CSV |
-| `data/city_market_summary.json` | Generated city-level and overall dashboard metrics |
-| `data/city_market_summary.js` | Generated browser fallback for direct-file preview environments |
-| `data/college_town_home_sales.csv` | Original source data |
-| `docs/data_description_sheet.md` | Source field definitions and data-quality guidance |
-| `.github/workflows/pages.yml` | Publishes the repository root to GitHub Pages |
-
-## Run locally
-
-From the repository root, rebuild the summary data when the source data changes:
-
-```bash
-python3 scripts/build_dashboard_data.py
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Start a local web server:
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The Part 2 browser modules and JSON fetch require HTTP. To regenerate the Part 2 transaction asset or run checks:
 
-```bash
-python3 -m http.server 4173
+```sh
+python3 scripts/build_part2_data.py
+python3 scripts/verify_part2.py
+DASHBOARD_URL=http://127.0.0.1:4173 node scripts/check_part2_browser.mjs
 ```
 
-Then open `http://localhost:4173` in a browser. A local server is required because the page loads its JSON data with `fetch()`.
+The Chrome tests require Node.js 22 or later and Chrome. If no preview server is running, omit `DASHBOARD_URL` to let the test start one. See [browser verification](docs/part2-browser.md) for Chrome path configuration and [Explorer notes](docs/explorer.md) for the optional basemap regeneration command. Run `python3 scripts/build_dashboard_data.py` only when refreshing the original Part 1 summary assets.
 
-## Verification
+## Data citation and development
 
-The generated JSON should report 35,442 records, 18 cities, and 11 universities. The default dashboard metrics are:
+College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
 
-| Metric | All Cities |
-|---|---:|
-| Median sale price | $410,000 |
-| Number of sales | 35,442 |
-| Median days on market | 11 days |
-| Median distance to campus | 3.4 miles |
-
-These values are independently checked against the supplied SQLite copy of the dataset during development.
-
-The page normally loads the generated JavaScript data asset, which also works in preview tools that open `index.html` directly. The application retains a relative-path JSON request as a fallback. Both generated files contain the same metrics and are written by the same build script.
-
-## Citation
-
-College-town home sales dataset, version 1.0 (2026). University of Illinois–Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
+Developed with a local Codex coding agent on a Mac. See the [agent log](AGENT_LOG.md) for the development and verification record.

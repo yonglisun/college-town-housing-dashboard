@@ -124,3 +124,45 @@ Copy this outline for each entry:
 
 - **Agent produced:** Kept the JSON endpoint for GitHub Pages and added a generated JavaScript data asset that works in direct-file preview environments. The application uses the generated script first and retains the relative JSON request as a fallback. The data-build script now writes both files from the same calculated object and gives the generated assets readable file permissions.
 - **Checked or changed:** Confirmed the JSON contains 35,442 records and 18 city summaries. An HTTP test loaded the generated JavaScript asset with status 200 and displayed the correct All Cities metrics. A second test deliberately blocked that asset and confirmed the JSON fallback returned status 200 and displayed the same metrics. The Madison selector updated all four cards and highlighted Madison in both charts. The first Madison test mistakenly expected 8 days and 3.0 miles; the test exposed that mistake, the generated data was checked, and the expectation was corrected to the actual medians of 7 days and 4.6 miles. Final browser tests reported no console errors and no visible error banner.
+
+## 2026-12-06: Built and verified Part 2 calculations
+
+- **Asked (excerpt):** “现在进入 Website Project Part 2 的第二阶段：重构数据处理流程、建立分析计算模块并验证计算结果。”
+- **Agent produced:** A static transaction asset, browser calculation module for Q1–Q10, and independently generated reference results. Part 1 continues to use its original city summaries.
+- **Checked or changed:** Compared all Q1–Q6 results and 15 interactive cases between Python and JavaScript, checked boundary and missing-data cases, and verified the original inputs and Part 1 assets against the base commit.
+
+## 2026-12-06: Added the Part 2 question dashboard
+
+- **Asked (excerpt):** “现在开始 Website Project Part 2 的第三阶段：实现 Q1–Q10 的网页展示、图表与动态交互。”
+- **Agent produced:** English Market Analysis and Interactive Analysis sections with ten linked questions, separate controls for Q7–Q10, and HTML/CSS and SVG charts. Q10's summary and histogram use the same sampled transactions.
+- **Checked or changed:** Used local HTTP and Chrome at desktop and mobile sizes to compare the charts and control results with the independent reference. Tested reversed and empty prices, exact boundaries, tied cities and months, partial years, empty results, reload, and fixed-answer isolation. Confirmed no browser errors or page-level horizontal overflow. This implementation is outside the three formal design optimization rounds.
+
+## 2026-12-06: Added Market Explorer and the required site features
+
+- **Asked (excerpt):** “现在开始 Website Project Part 2 的第四阶段：实现老师要求的全部十项网站功能（Required Features）。”
+- **Agent produced:** A separate interactive Explorer with filters, linked map, transaction-derived KPIs, shareable state, comparisons, sortable results, dark mode, and updated Data and Methods. The map uses a local Natural Earth outline and median transaction coordinates.
+- **Checked or changed:** Ran the existing question checks and compared Explorer metrics with an independent Python CSV calculation across 17 cases. Tested clipboard and separate-tab restore, both slider thumbs with pointer input, map failure fallback, and both themes at four viewport widths. This work is outside the three formal design optimization rounds.
+
+## 2026-12-06: Completed the first full Part 2 version
+
+- **Asked (excerpt):** “现在开始 Website Project Part 2 的第五阶段：完成 Insights、完善项目文档并建立完整的初版网站。”
+- **Agent produced:** P1 with a runtime Athens comparison table, P2 based on the supplied project history, a visitor-facing README, and the initial-version acceptance checklist.
+- **Checked or changed:** Verified the displayed word counts, Athens figures, and navigation in Chrome. The first 320 px check caught the P1 table inheriting a wide-table no-wrap rule, which was fixed and checked at all four widths and in both themes. Re-ran the independent data comparison and Q1–Q10 and Explorer browser checks. Part 2 remains local and the three design rounds are still pending.
+
+## 2026-12-06: Design Round 1 — visual identity and page layout
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 1：整体视觉设计与页面布局优化。”
+- **Agent produced:** A shared light/dark visual system with local Inter, a concise homepage with direct task links, active and compact navigation, and a two-column desktop Explorer with collapsible mobile advanced filters and two-column KPIs.
+- **Checked or changed:** Ran independent Python/JavaScript verification and the Chrome regression suite. Checked both themes at 1440, 768, 390 and 320 px, sampled text and control contrast, and preserved six before/after browser pairs in the [Round 1 record](docs/design-round-1.md). Wide mobile tables remain a round 3 item. Chart encoding and P2 wording were not changed.
+
+## 2026-12-06: Design Round 2 — chart readability and analytical presentation
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 2：数据可视化与分析结果阅读体验优化。”
+- **Agent produced:** Zero-based bar scales, labels and patterns for series and highlighted outcomes, directly annotated rank slopes, and responsive monthly and distance plots with keyboard and pointer details. Explorer now has a map key and city hints; Insights uses a two-column wide layout.
+- **Checked or changed:** Compared nine independent CSV baselines, all question results, and 17 Explorer samples. Chrome checked ties, actual SVG widths and label bounds at 1440, 768, 390 and 320 px in both themes, and exact chart details. Preserved eight real browser before/after pairs in the [Round 2 record](docs/design-round-2.md). Narrow-screen wide tables remain a round 3 item.
+
+## 2026-12-06: Design Round 3 — mobile usability and accessibility
+
+- **Asked (excerpt):** “现在正式开始 Website Project Part 2 的 Design Round 3：移动端体验、可访问性及发布前质量优化。”
+- **Agent produced:** Narrow-screen cards within the same semantic tables, shared mobile/desktop sorting, improved touch and focus support, loading and retry feedback, a Q9 twelve-month disclosure, and a local favicon.
+- **Checked or changed:** Verified all four tables without horizontal scrolling, reran the independent data comparison and Chrome regression suite, exercised real mobile taps and slider drag, and captured success, empty, keyboard, dark, loading and error states. Ran axe and corrected the KPI definition list, then measured an uncompressed 1.6 Mbps load on localhost. Recorded evidence and remaining limits in the [Round 3 record](docs/design-round-3.md).

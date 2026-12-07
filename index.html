@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare home sale prices, market activity, and time on market across 18 U.S. college towns.">
   <title>College Town Housing Market Dashboard</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <script src="site-navigation.js" defer></script>
   <script src="data/city_market_summary.js" defer></script>
   <script src="app.js" defer></script>
+  <script type="module" src="part2-dashboard.mjs"></script>
 </head>
 <body>
-  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <a class="skip-link" href="#top">Skip to main content</a>
 
   <header class="site-header">
     <a class="brand" href="#top" aria-label="College Town Housing home">
@@ -23,32 +27,32 @@
       </span>
       <span>College Town Housing</span>
     </a>
-    <a class="header-link" href="#methodology">Methodology</a>
+    <button id="navigation-toggle" class="navigation-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Menu</button>
+    <nav id="site-navigation" class="analysis-nav" aria-label="Main navigation">
+      <a href="#market-explorer">Market Explorer</a>
+      <a href="#market-analysis">Market Analysis</a>
+      <a href="#interactive-analysis">Interactive Analysis</a>
+      <a href="#insights">Insights</a>
+      <a href="#methodology">Data and Methods</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">
-        <p class="eyebrow">Housing market explorer</p>
-        <h1 id="page-title">A clearer view of college town housing.</h1>
-        <p class="hero-copy">Compare prices and market activity across 18 U.S. college towns near 11 university campuses.</p>
-        <div class="dataset-meta" aria-label="Dataset summary">
-          <span><strong>35,442</strong> completed sales</span>
-          <span><strong>2023–2026</strong> sale records</span>
+        <h1 id="page-title">College Town Housing Market Dashboard</h1>
+        <p class="hero-copy">Compare home prices, sales activity, and time on market near U.S. university campuses.</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="#market-explorer">Explore Markets</a>
+          <a class="secondary-action" href="#market-analysis">View Analysis</a>
         </div>
       </div>
-
-      <div class="hero-accent" aria-hidden="true">
-        <div class="accent-card accent-card-main">
-          <span>18 markets</span>
-          <svg viewBox="0 0 240 88">
-            <path d="M4 70C32 67 44 49 70 53s35 11 57-5 37-29 58-22 25 19 51-17"/>
-            <circle cx="127" cy="48" r="5"/>
-            <circle cx="236" cy="9" r="5"/>
-          </svg>
-        </div>
-        <div class="accent-card accent-card-small"><span>11</span> campuses</div>
-      </div>
+      <dl class="dataset-meta" aria-label="Dataset summary">
+        <div><dt>Historical sales</dt><dd>35,442</dd></div>
+        <div><dt>Cities</dt><dd>18</dd></div>
+        <div><dt>University areas</dt><dd>11</dd></div>
+      </dl>
     </section>
 
     <section class="dashboard" id="dashboard" aria-labelledby="dashboard-title">
@@ -136,45 +140,85 @@
       </div>
     </section>
 
-    <section class="methodology" id="methodology" aria-labelledby="methodology-title">
+    <p id="analysis-announcement" class="visually-hidden" role="status">Loading historical transaction data.</p>
+    <div class="analysis" id="part2" aria-busy="true">
+      <section id="market-explorer" aria-labelledby="explorer-title">
+        <h2 id="explorer-title">Market Explorer</h2>
+        <p>Filter historical sales, compare markets, and inspect the results.</p>
+        <div id="analysis-status" class="analysis-status">
+          <p id="analysis-status-message" role="status">Loading historical transaction data…</p>
+          <button id="analysis-retry" class="secondary-action" type="button" hidden>Retry loading data</button>
+        </div>
+        <nav class="explorer-jumps" aria-label="Market Explorer sections" hidden>
+          <a href="#explorer-map-panel">Map</a>
+          <a href="#explorer-compare-panel">Compare Markets</a>
+          <a href="#explorer-results-panel">Results Table</a>
+        </nav>
+        <div id="explorer-content"></div>
+      </section>
+      <section id="market-analysis" aria-labelledby="market-analysis-title">
+        <h2 id="market-analysis-title">Market Analysis</h2>
+        <nav id="market-questions" class="question-nav" aria-label="Market questions"></nav>
+        <div id="market-results"></div>
+      </section>
+      <section id="interactive-analysis" aria-labelledby="interactive-analysis-title">
+        <h2 id="interactive-analysis-title">Interactive Analysis</h2>
+        <nav id="interactive-questions" class="question-nav" aria-label="Interactive questions"></nav>
+        <div id="interactive-results"></div>
+      </section>
+      <noscript>Enable JavaScript to use the transaction analysis.</noscript>
+    </div>
+
+    <section class="insights" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <nav class="question-nav" aria-label="Insight articles">
+        <a href="#p1">P1 · Data Quality</a>
+        <a href="#p2">P2 · Working with a Coding Agent</a>
+      </nav>
+
+      <article id="p1" class="question-card" aria-labelledby="p1-title">
+        <h3 id="p1-title">P1 · Data Quality: Some prices are impossible</h3>
+        <div class="insight-copy" id="p1-body" hidden>
+          <p>The data description sheet flags some prices as impossible. Of the <span data-insight="rawCount"></span> sales in the original file, <span data-insight="lowCount"></span> were below <span data-insight="lowerPrice"></span> and <span data-insight="highCount"></span> were above <span data-insight="upperPrice"></span>. Using those endpoints as an inclusive range leaves <span data-insight="validCount"></span> sales for the screened price analysis. The original transactions are still available for questions that use all prices.</p>
+          <p>Athens, Georgia, shows how much the rule can matter. Its highest recorded sale was <span data-insight="maxAthens"></span>. The city’s mean fell from <span data-insight="rawMean"></span> to <span data-insight="validMean"></span> after screening, while the median stayed at <span data-insight="rawMedian"></span>. The mean adds every sale price before dividing by the number of sales, so one very large price can pull it up. The median depends on the middle of the sorted list, which makes it less sensitive to extreme values.</p>
+          <p>The effect also shows up in the city rankings. Athens moved from <span data-insight="rawRank"></span> to <span data-insight="validRank"></span>, while <span data-insight="riseMarkets"></span> each moved up <span data-insight="risePlaces"></span> place. Someone using the raw mean to compare markets could come away with a different view of which cities are more expensive. For a buyer setting a budget or a team comparing markets, I would start with the median and show the price rule alongside it. A sale outside the range may be real. The cutoff defines the sample for this analysis, and a decision about luxury homes would call for a separate look at those sales.</p>
+        </div>
+        <p id="insight-data-status" class="question-rule" role="status">Loading the price comparison…</p>
+        <div id="insight-price-table"></div>
+      </article>
+
+      <article id="p2" class="question-card" aria-labelledby="p2-title">
+        <h3 id="p2-title">P2 · Working with a Coding Agent</h3>
+        <div class="insight-copy" id="p2-body">
+          <p>I first tried to work in Codex Cloud, but the cloud environment would not start. I cloned the GitHub repository to my Mac and continued with a local coding agent. Part 1 used one summary for each city. That was enough for the original dashboard, but the summaries could not answer questions that combined bedrooms, sale year, price, and distance to campus. For Part 2, I switched to a JSON file with one record per sale.</p>
+          <p>The coding agent helped build the data processing script, the JavaScript calculations, and the website features, including charts, a map, filters, and layouts for smaller screens. I used a separate Python script that reads the original CSV to check the JavaScript results. The tests covered prices exactly at the cutoffs, missing values, ties, and filters with no matches. Browser tests also checked how the controls behaved.</p>
+          <p>In a Jupyter Notebook, I could use Pandas to inspect the rows and trace each step of a calculation. SQL would also make it easy to check which records belong in a group or a filtered sample. The coding agent helped turn those rules into a working website quickly. I still needed to understand the fields, decide what counted for each question, and verify the answers. A practical workflow is to use the agent for implementation and keep an independent Python or SQL check for the results readers will see.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="methodology" id="methodology" aria-labelledby="methods-title">
       <div class="methodology-intro">
-        <p class="section-label">Read the numbers with confidence</p>
-        <h2 id="methodology-title">How the dashboard calculates each metric</h2>
-        <p>Every figure is computed from the supplied College-town home sales dataset. Missing values remain missing and are never replaced with zero.</p>
+        <h2 id="methods-title">Data and Methods</h2>
+        <p><cite>College-town home sales dataset, version 1.0 (2026).</cite> University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. The dataset contains 35,442 historical completed sales from March 27, 2023 to March 25, 2026, so 2023 and 2026 have partial coverage. These are historical sales, not live listings.</p>
       </div>
       <div class="rule-list">
-        <article class="rule">
-          <span>01</span>
-          <div>
-            <h3>Price</h3>
-            <p>Median sale price includes records with a sale price of at least $1,000. Four lower-price records are excluded from this metric.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>02</span>
-          <div>
-            <h3>Sales</h3>
-            <p>Each unique <code>listing_id</code> counts as one completed sale. Repeated street addresses are retained because they may represent separate units.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>03</span>
-          <div>
-            <h3>Days on market</h3>
-            <p>Days on market is the time from <code>list_date</code> to <code>contract_date</code>. Only records containing both dates are included.</p>
-          </div>
-        </article>
-        <article class="rule">
-          <span>04</span>
-          <div>
-            <h3>Distance</h3>
-            <p>Campus distance is measured in straight-line miles to the nearest assigned university landmark. The dashboard reports the median.</p>
-          </div>
-        </article>
-      </div>
-      <div class="data-caveat">
-        <strong>Data context</strong>
-        <p>Sale records span March 2023 through March 2026, so 2023 and 2026 are partial years. Property types are not used because the source classifications are unreliable.</p>
+        <article class="rule"><span aria-hidden="true">01</span><div>
+          <h3>Eligible prices</h3>
+          <p>Market Explorer and the eligible-price questions use $10,000–$5,000,000 inclusive. Q2, Q3’s raw ranking and Q9 include all original prices. The original Overview retains its separate $1,000 minimum for median price.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">02</span><div>
+          <h3>Transactions and missing values</h3>
+          <p><code>listing_id</code> uniquely identifies a sale. Sales at repeated addresses are retained. Unknown basement and other feature values are distinct from No. Sales with missing closing dates can appear in All years but do not count in a selected year.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">03</span><div>
+          <h3>Days on market and distance</h3>
+          <p>Days on market = <code>contract_date − list_date</code>. Both dates are required and real zero-day sales are retained. Campus distance is straight-line mileage to the assigned campus landmark.</p>
+        </div></article>
+        <article class="rule"><span aria-hidden="true">04</span><div>
+          <h3>Q6 property tax ratio</h3>
+          <p>Divide total annual property tax by total sale price from the same eligible transactions. A sale qualifies when its price is in range and tax is greater than zero and less than 10% of its sale price.</p>
+        </div></article>
       </div>
     </section>
   </main>
